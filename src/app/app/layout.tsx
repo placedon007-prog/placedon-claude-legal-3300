@@ -9,6 +9,8 @@ import { ConsoleNotice } from "./console-notice";
 import { getGateway } from "@/lib/gateway";
 import { accountIdentity } from "@/lib/team";
 import { FileDropGuard } from "@/components/file-drop-guard";
+import { ThemeSync } from "./theme";
+import { THEME_SCRIPT } from "@/lib/console-theme";
 import "./app.css";
 
 export const metadata: Metadata = {
@@ -31,6 +33,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <TooltipProvider delayDuration={300}>
+      {/* Sets dark mode before first paint, so a dark reload does not flash white. */}
+      <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      <ThemeSync />
       <FileDropGuard />
       <div className="console md:flex">
         <Suspense fallback={null}>

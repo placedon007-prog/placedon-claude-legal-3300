@@ -263,7 +263,8 @@ type MockTable = {
   pausedBudget: boolean; pauseReason: string; notScheduled: string[];
   documentNames: Record<string, string>;
 };
-const TABLES = new Map<string, MockTable>();
+/* DEMO (local recording build): held on globalThis so every compiled route shares one store. */
+const TABLES: Map<string, MockTable> = ((globalThis as { __pdDemoTables?: Map<string, MockTable> }).__pdDemoTables ??= new Map<string, MockTable>());
 /** Demo answers arrive over time so the live table page has something to show. */
 const MOCK_CELL_MS = 2_000;
 const MOCK_VALUE: Record<string, string> = {
@@ -439,6 +440,48 @@ const CASE_QUESTION = /\bjudg(e|ment)s?\b|\bprecedents?\b|\bcase ?law\b|\bv\.?\s
 /** The demo's trigger for the honest-empty case: a question naming a party this fixture set
  *  has no recorded judgment for. */
 const CASE_EMPTY_TRIGGER = /no (matching )?(judgment|precedent|case)|unmatched (party|case)/i;
+
+/* DEMO (local recording build) — a module-level vault so uploads survive across requests,
+   and a stand-in "worker" that reads a text upload ~3s after it was queued. */
+type DemoVaultMap = Map<
+  string,
+  { name: string; state: string; sha256: string; text: string; matterId?: string; sharedAt?: string | null; queuedAt?: number }
+>;
+const DEMO_VAULT: DemoVaultMap = ((globalThis as { __pdDemoVault?: DemoVaultMap }).__pdDemoVault ??= new Map<
+  string,
+  { name: string; state: string; sha256: string; text: string; matterId?: string; sharedAt?: string | null; queuedAt?: number }
+>([
+  [
+    "a".repeat(64),
+    {
+      name: "mutual-nda.txt",
+      state: "INGESTED",
+      sha256: "a".repeat(64),
+      text: "This Agreement shall be governed by the laws of India.",
+    },
+  ],
+  [
+    "b".repeat(64),
+    {
+      name: "supply-agreement.pdf",
+      state: "PENDING",
+      sha256: "b".repeat(64),
+      text: "",
+    },
+  ],
+  [
+    "c".repeat(64),
+    { name: "scanned-deed.pdf", state: "CANNOT_READ", sha256: "c".repeat(64), text: "" },
+  ],
+]));
+
+function demoVault() {
+  const now = Date.now();
+  for (const d of DEMO_VAULT.values()) {
+    if (d.state === "PENDING" && d.queuedAt && d.text.trim() && now - d.queuedAt > 3000) d.state = "INGESTED";
+  }
+  return DEMO_VAULT;
+}
 
 export class MockGateway implements GatewayProvider {
   readonly name = "mock" as const;
@@ -987,40 +1030,20 @@ export class MockGateway implements GatewayProvider {
    * a mock that returned one canned document could not demonstrate PENDING beside
    * INGESTED, and "PENDING is not INGESTED" is the whole point of that column.
    */
-  private readonly vault = new Map<
-    string,
-    { name: string; state: string; sha256: string; text: string; matterId?: string; sharedAt?: string | null }
-  >([
-    [
-      "a".repeat(64),
-      {
-        name: "mutual-nda.txt",
-        state: "INGESTED",
-        sha256: "a".repeat(64),
-        text: "This Agreement shall be governed by the laws of India.",
-      },
-    ],
-    [
-      "b".repeat(64),
-      {
-        name: "supply-agreement.pdf",
-        state: "PENDING",
-        sha256: "b".repeat(64),
-        text: "",
-      },
-    ],
-    [
-      "c".repeat(64),
-      { name: "scanned-deed.pdf", state: "CANNOT_READ", sha256: "c".repeat(64), text: "" },
-    ],
-  ]);
+  /* DEMO (local recording build): one vault shared by every MockGateway, because a new
+     gateway is made per request and an upload must still be there on the next one. */
+  private readonly vault = demoVault();
 
   async vaultUpload(input: {
     name: string;
     text: string;
     matterId?: string;
   }): Promise<EngineResult<VaultUpload>> {
-    const id = `mock-${this.vault.size}-${"d".repeat(50)}`.slice(0, 64);
+    // DEMO (local recording build): a 64-hex id derived from the text, the shape the real
+    // vault uses (its id IS the sha256), so screens that validate the id accept an upload.
+    let hh = 0x811c9dc5;
+    for (const ch of input.name + input.text) hh = Math.imul(hh ^ ch.charCodeAt(0), 16777619) >>> 0;
+    const id = Array.from({ length: 8 }, (_, i) => ((hh ^ Math.imul(i + 1, 0x9e3779b1)) >>> 0).toString(16).padStart(8, "0")).join("");
     this.vault.set(id, {
       name: input.name,
       // PENDING, not INGESTED. Nothing is searchable until a worker has read it, and a
@@ -1029,6 +1052,7 @@ export class MockGateway implements GatewayProvider {
       sha256: id,
       text: input.text,
       matterId: input.matterId,
+      queuedAt: Date.now(),
     });
     return engineOk({
       document_id: id,
@@ -1058,6 +1082,9 @@ export class MockGateway implements GatewayProvider {
   }
 
   async vaultDocument(documentId: string): Promise<EngineResult<import("./types").VaultDocument>> {
+    // DEMO (local recording build): answer from the shared vault so a fresh upload can be checked.
+    const one = this.vault.get(documentId);
+    if (one) return engineOk({ document_id: documentId, name: one.name, state: one.state, matter_id: one.matterId ?? null, class_reason: null });
     return engineOk({ status: "REFUSED", code: "NOT_RECORDED", detail: `No recorded document state for ${documentId}.` });
   }
 

@@ -11,30 +11,24 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import {
-  Archive,
-  CalendarDays,
-  FileCheck2,
-  Building2,
-  FileSearch,
-  History,
   LogOut,
   Menu,
-  MessageSquare,
   PanelLeftClose,
   PanelLeftOpen,
   PenLine,
-  Scale,
+  Plus,
   Search,
+  Settings,
+  ChevronDown,
+  ChevronRight,
+  Wrench,
   SquarePen,
-  Table2,
   UserRound,
-  Users,
 } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
@@ -43,18 +37,27 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { PlacedonMark } from "@/components/brand/placedon-mark";
-import { groupThreads, unlistedLocalThreads, type LocalThread } from "@/lib/thread";
+import { unlistedLocalThreads, type LocalThread } from "@/lib/thread";
 import type { accountIdentity } from "@/lib/team";
 import {
-  forgetActivity,
-  useActivity,
   useDisplayName,
   useLocalThreads,
-  useNicknamesOn,
+  useFolded,
+  useArchived,
+  usePinned,
   useSidebarExpanded,
+  useThreadTitles,
 } from "./local-store";
+import { ThreadRow } from "./thread-row";
+import { announceNewChat } from "./new-chat";
+import { ThemeToggle } from "./theme";
+import { GROUPS, MORE, PRIMARY } from "./console-nav";
 import { NameDialog } from "./welcome";
-import { PERSONA_NAME, PERSONA_REASON, persona } from "@/lib/greeting";
+import { SettingsDialog } from "./settings-dialog";
+import { CommandSearch, useCommandSearch } from "./command-search";
+
+/** Opens the ⌘K search palette from anywhere in the sidebar. */
+const SearchCtx = React.createContext<() => void>(() => {});
 import { loadSavedConversations, logoutAction, type SavedConversations } from "./actions";
 
 type Identity = ReturnType<typeof accountIdentity>;
@@ -66,27 +69,20 @@ interface Who {
   identity: Identity | null;
   /** List saved conversations from the server (accounts, demo) rather than this browser only. */
   serverThreads: boolean;
+  /** Which UserMenu owns the ⇧⌘, shortcut: the rail's (compact) when collapsed. */
+  expandedMenu: boolean;
 }
 
-const LINKS = [
-  { href: "/app", label: "Ask", icon: MessageSquare },
-  // The route stays /app/vault so links and the backend's vault.* verbs are unchanged.
-  { href: "/app/vault", label: "Wall System", icon: Archive },
-  { href: "/app/document-check", label: "Document Check", icon: FileCheck2 },
-  { href: "/app/contracts", label: "Contracts", icon: FileSearch },
-  { href: "/app/case-law", label: "Case law", icon: Scale },
-  { href: "/app/tables", label: "Review tables", icon: Table2 },
-  { href: "/app/drafts", label: "Drafts", icon: PenLine },
-  { href: "/app/calendar", label: "Calendar", icon: CalendarDays },
-  { href: "/app/company", label: "Company", icon: Building2 },
-  { href: "/app/runs", label: "Runs", icon: History },
-  { href: "/app/team", label: "Team", icon: Users },
-] as const;
 
-const item =
-  "flex min-h-11 items-center gap-2.5 rounded-lg px-3 text-body text-fg-2 transition-colors duration-150 hover:bg-wash-2 hover:text-fg aria-[current=page]:bg-wash-2 aria-[current=page]:font-medium aria-[current=page]:text-fg";
+
+/** Top-level rows (Search, the main screens, Tools): 40px, 14px text, like Claude's. */
+const top =
+  "flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-body text-fg-2 transition-colors duration-150 hover:bg-wash-2 hover:text-fg aria-[current=page]:bg-wash-2 aria-[current=page]:font-medium aria-[current=page]:text-fg md:min-h-10";
+/** The compact Tools rows: 28px on desktop, 44px on touch. */
+const tool =
+  "flex min-h-11 items-center gap-2.5 rounded-md px-2.5 text-ui text-fg-2 transition-colors duration-150 hover:bg-wash-2 hover:text-fg aria-[current=page]:bg-wash-2 aria-[current=page]:font-medium aria-[current=page]:text-fg md:min-h-7";
 const iconOnly =
-  "grid size-11 place-items-center rounded-lg text-fg-2 transition-colors duration-150 hover:bg-wash-2 hover:text-fg aria-[current=page]:bg-wash-2 aria-[current=page]:text-fg";
+  "grid size-11 place-items-center rounded-lg md:size-9 text-fg-2 transition-colors duration-150 hover:bg-wash-2 hover:text-fg aria-[current=page]:bg-wash-2 aria-[current=page]:text-fg";
 
 function Tip({ label, children }: { label: string; children: React.ReactElement }) {
   return (
@@ -107,12 +103,20 @@ function useCurrent() {
 export function ConsoleSidebar({ passcode, account = false, identity = null, serverThreads = false }: {
   passcode: boolean; account?: boolean; identity?: Identity | null; serverThreads?: boolean;
 }) {
-  const who: Who = { passcode, account, identity, serverThreads };
   const [expanded, setExpanded] = useSidebarExpanded();
+  const who: Who = { passcode, account, identity, serverThreads, expandedMenu: !expanded };
+  const [searchOpen, setSearchOpen] = useCommandSearch();
+  // Dialogs (search, settings, confirmations) centre on the content area, not the window:
+  // they read the sidebar's width from this variable (app.css).
+  React.useEffect(() => {
+    document.documentElement.style.setProperty("--c-sidebar-w", expanded ? "264px" : "56px");
+    return () => { document.documentElement.style.removeProperty("--c-sidebar-w"); };
+  }, [expanded]);
   const [sheetOpen, setSheetOpen] = React.useState(false);
 
   return (
-    <>
+    <SearchCtx.Provider value={() => setSearchOpen(true)}>
+      <CommandSearch open={searchOpen} onOpenChange={setSearchOpen} />
       {/* phone and small tablet */}
       <header className="sticky top-0 z-30 flex h-14 items-center gap-1 border-b border-line bg-ground px-2 md:hidden">
         <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
@@ -134,9 +138,9 @@ export function ConsoleSidebar({ passcode, account = false, identity = null, ser
           </SheetContent>
         </Sheet>
         <Brand />
-        <a href="/app" aria-label="New question" className={cn(iconOnly, "ml-auto")}>
+        <Link href="/app" onClick={announceNewChat} aria-label="New question" className={cn(iconOnly, "ml-auto")}>
           <SquarePen className="size-5" aria-hidden />
-        </a>
+        </Link>
       </header>
 
       {/* desktop: the outer column carries the wash and rule down the whole page; the
@@ -170,41 +174,60 @@ export function ConsoleSidebar({ passcode, account = false, identity = null, ser
           {expanded ? <Expanded who={who} /> : <Rail who={who} />}
         </aside>
       </div>
-    </>
+    </SearchCtx.Provider>
   );
 }
 
 function BrandMark() {
-  return <PlacedonMark className="size-7 flex-none text-fg" />;
+  return (
+    <Link href="/app" onClick={announceNewChat} aria-label="Placedon — new question" className="rounded-lg transition-opacity duration-150 hover:opacity-80">
+      <PlacedonMark className="size-7 flex-none text-fg" />
+    </Link>
+  );
 }
 
+/** The logo and name take you to a new question, as in Claude. */
 function Brand() {
   return (
-    <span className="flex items-center gap-2 text-body font-semibold tracking-[-0.01em]">
-      <BrandMark />
+    <Link href="/app" onClick={announceNewChat} aria-label="Placedon — new question" className="flex items-center gap-2 rounded-lg text-body font-semibold tracking-[-0.01em] text-fg transition-opacity duration-150 hover:opacity-80">
+      <PlacedonMark className="size-7 flex-none text-fg" />
       Placedon
-    </span>
+    </Link>
   );
 }
 
 function Rail({ who }: { who: Who }) {
   const current = useCurrent();
+  const openSearch = React.useContext(SearchCtx);
   return (
     <nav aria-label="Console" className="mt-2 flex flex-1 flex-col items-center gap-0.5">
       <Tip label="New question">
-        <a href="/app" className={iconOnly} aria-label="New question">
+        <Link href="/app" onClick={announceNewChat} className={iconOnly} aria-label="New question">
           <SquarePen className="size-[18px]" aria-hidden />
-        </a>
+        </Link>
+      </Tip>
+      <Tip label="Search  ⌘K">
+        <button type="button" className={iconOnly} aria-label="Search" onClick={openSearch}>
+          <Search className="size-[18px]" aria-hidden />
+        </button>
       </Tip>
       <span aria-hidden className="my-2 h-px w-6 bg-line" />
-      {LINKS.map(({ href, label, icon: Icon }) => (
-        <Tip key={href} label={label}>
-          <Link href={href} className={iconOnly} aria-label={label} aria-current={current(href) ? "page" : undefined}>
-            <Icon className="size-[18px]" aria-hidden />
-          </Link>
-        </Tip>
+      {GROUPS.map((g, gi) => (
+        <React.Fragment key={g.title}>
+          {gi > 0 ? <span aria-hidden className="my-1.5 h-px w-4 bg-line" /> : null}
+          {g.links.map(({ href, label, icon: Icon }) => (
+            <Tip key={href} label={label}>
+              <Link href={href} className={iconOnly} aria-label={label} aria-current={current(href) ? "page" : undefined}>
+                <Icon className="size-[18px]" aria-hidden />
+              </Link>
+            </Tip>
+          ))}
+        </React.Fragment>
       ))}
-      <div className="mt-auto">
+      <div className="mt-auto flex flex-col items-center gap-0.5">
+        <Tip label="Light or dark">
+          <ThemeToggle className={iconOnly} />
+        </Tip>
         <UserMenu who={who} compact />
       </div>
     </nav>
@@ -213,25 +236,97 @@ function Rail({ who }: { who: Who }) {
 
 function Expanded({ who }: { who: Who }) {
   const current = useCurrent();
+  const openSearch = React.useContext(SearchCtx);
+  const [folded, toggleFold] = useFolded();
+  // Folded by default; the stored entry means the user opened it.
+  const toolsOpen = folded.includes("Tools:open");
   return (
-    <div className="mt-2 flex min-h-0 flex-1 flex-col">
-      <a href="/app" className="flex min-h-11 items-center gap-2.5 rounded-lg border border-line-2 bg-ground px-3 text-body font-medium text-fg transition-colors duration-150 hover:border-line-control">
-        <SquarePen className="size-4" aria-hidden />
+    <div className="mt-3 flex min-h-0 flex-1 flex-col">
+      <Link href="/app" onClick={announceNewChat} className="flex min-h-11 items-center gap-3 rounded-lg bg-wash-2 px-3 text-body font-medium text-fg transition-colors duration-150 hover:bg-line md:min-h-10">
+        <Plus className="size-[18px]" aria-hidden />
         New question
-      </a>
-      <Threads server={who.serverThreads} />
-      <nav aria-label="Console" className="mt-3 flex flex-col gap-0.5 border-t border-line pt-3">
-        {LINKS.map(({ href, label, icon: Icon }) => (
-          <Link key={href} href={href} className={item} aria-current={current(href) ? "page" : undefined}>
-            <Icon className="size-4 flex-none" aria-hidden />
+      </Link>
+      <button
+        type="button"
+        onClick={openSearch}
+        className="c-row mt-0.5 flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-fg-2 transition-colors duration-150 hover:bg-wash-2 hover:text-fg md:min-h-10"
+      >
+        <Search className="size-[18px] flex-none" aria-hidden />
+        Search
+        <kbd className="ml-auto font-sans text-caption text-fg-3">⌘K</kbd>
+      </button>
+      <nav aria-label="Console" className="flex flex-col">
+        {PRIMARY.map(({ href, label, icon: Icon }) => (
+          <Link key={href} href={href} className={top} aria-current={current(href) ? "page" : undefined}>
+            <Icon className="size-[18px] flex-none" aria-hidden />
             {label}
           </Link>
         ))}
+        <button
+          type="button"
+          aria-expanded={toolsOpen}
+          aria-controls="console-more-tools"
+          onClick={() => toggleFold("Tools:open")}
+          className={cn("c-row", top, "group/tools")}
+        >
+          <Wrench className="size-[18px] flex-none" aria-hidden />
+          Tools
+          <ChevronRight className={cn("ml-auto size-4 text-fg-3 transition-transform duration-200", toolsOpen && "rotate-90")} aria-hidden />
+        </button>
+        <div id="console-more-tools" className="c-fold grid" data-open={toolsOpen ? "true" : "false"}>
+          <div className="min-h-0 overflow-hidden" inert={!toolsOpen}>
+            <div className="ml-[21px] flex flex-col border-l border-line pl-2">
+              {MORE.map(({ href, label, icon: Icon }) => (
+                <Link key={href} href={href} className={tool} aria-current={current(href) ? "page" : undefined}>
+                  <Icon className="size-4 flex-none" aria-hidden />
+                  {label}
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
       </nav>
-      <div className="mt-2 border-t border-line pt-2">
-        <UserMenu who={who} />
+      {/* Conversations first, as in Claude; they take the free height and scroll. */}
+      <div className="mt-3 min-h-0 flex-1 overflow-y-auto overscroll-contain border-t border-line pt-1 [scrollbar-width:thin]">
+        <Threads server={who.serverThreads} folded={folded} onFold={toggleFold} />
+      </div>
+      <div className="mt-2 flex items-center gap-1 border-t border-line pt-2">
+        <div className="min-w-0 flex-1">
+          <UserMenu who={who} />
+        </div>
+        <Tip label="Light or dark">
+          <ThemeToggle className={iconOnly} />
+        </Tip>
       </div>
     </div>
+  );
+}
+
+/** A sidebar section whose title folds it away, like Claude's "Pinned ⌄" / "Recents ⌄".
+ *  The height eases (grid 0fr → 1fr), so nothing jumps. */
+function Fold({ title, open, onToggle, children }: { title: string; open: boolean; onToggle: () => void; children: React.ReactNode }) {
+  const id = React.useId();
+  return (
+    <section aria-label={title} className="mt-3 first:mt-1">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={onToggle}
+        className="c-fold-title group/fold flex min-h-7 items-center gap-1 rounded-md px-2.5 text-caption text-fg-3 transition-colors duration-150 hover:text-fg-2"
+      >
+        {title}
+        <ChevronDown
+          className={cn("size-3 opacity-0 transition-[transform,opacity] duration-200 group-hover/fold:opacity-100 group-focus-visible/fold:opacity-100", !open && "-rotate-90 opacity-100")}
+          aria-hidden
+        />
+      </button>
+      <div id={id} className="c-fold grid" data-open={open ? "true" : "false"}>
+        <div className="min-h-0 overflow-hidden" inert={!open}>
+          {children}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -249,79 +344,63 @@ function useSavedConversations(enabled: boolean, latest: string): SavedConversat
   return saved;
 }
 
-function Threads({ server }: { server: boolean }) {
+function Threads({ server, folded, onFold }: { server: boolean; folded: readonly string[]; onFold: (title: string) => void }) {
   const threads = useLocalThreads();
   const saved = useSavedConversations(server, `${threads[0]?.id}:${threads[0]?.at}`);
-  const [query, setQuery] = React.useState("");
+  const titles = useThreadTitles();
+  const pins = usePinned();
   const params = useSearchParams();
   const open = params.get("c");
   // The stored list is empty on the server and during hydration, so reading the clock
   // here cannot produce a mismatch.
 
-  const q = query.trim().toLowerCase();
-  const matches = (t: LocalThread) => !q || Boolean(t?.title?.toLowerCase().includes(q));
   const groups = server && saved?.phase === "loaded" ? saved.groups : [];
   // On the server list, local threads are only the ones no matter holds: unfiled or unsaved.
-  const local = (server ? unlistedLocalThreads(groups, threads) : threads).filter(matches);
-  const { today, previous } = groupThreads(local, new Date());
-  const filed = groups.map((g) => ({ ...g, threads: g.threads.filter(matches) })).filter((g) => g.threads.length);
-  const empty = today.length + previous.length + filed.reduce((n, g) => n + g.threads.length, 0) === 0;
+  const local = server ? unlistedLocalThreads(groups, threads) : threads;
+  const all = [...groups.flatMap((g) => g.threads), ...local];
+  const archivedIds = useArchived();
+  const live = (list: readonly LocalThread[]) => list.filter((t) => !archivedIds.includes(t.id));
+  const pinned = pins.map((id) => all.find((t) => t.id === id)).filter((t): t is LocalThread => Boolean(t) && !archivedIds.includes(t!.id));
+  const unpinned = (list: readonly LocalThread[]) => live(list).filter((t) => !pins.includes(t.id));
+  const archived = archivedIds.map((id) => all.find((t) => t.id === id)).filter((t): t is LocalThread => Boolean(t));
+  const empty = all.length === 0;
+
+  const rows = (list: readonly LocalThread[]) =>
+    list.map((t) => (
+      <ThreadRow key={t.id} thread={t} title={titles[t.id] || t.title} current={open === t.id} pinned={pins.includes(t.id)} archived={archivedIds.includes(t.id)} />
+    ));
+  const section = (title: string, list: readonly LocalThread[]) =>
+    list.length ? (
+      <Fold key={title} title={title} open={!folded.includes(title)} onToggle={() => onFold(title)}>
+        {rows(list)}
+      </Fold>
+    ) : null;
 
   return (
-    <div className="mt-3 flex min-h-0 flex-1 flex-col">
-      {/* A div, not a label: `.console label` (unlayered) would beat the flex utility. */}
-      <div className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-body text-fg-3 focus-within:bg-ground focus-within:outline-2 focus-within:outline-fg">
-        <Search className="size-4 flex-none" aria-hidden />
-        <input
-          type="search"
-          aria-label={server ? "Search your conversations" : "Search this browser’s threads"}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={server ? "Search conversations" : "Search threads"}
-          className="bare w-full bg-transparent text-fg outline-none placeholder:text-fg-3"
-        />
-      </div>
-      <div className="mt-1 min-h-0 flex-1 overflow-y-auto">
-        {filed.map((g) => <Group key={g.matterId} title={g.matter} threads={g.threads} open={open} />)}
-        <Group title={server ? "Unfiled · this browser only" : "Today"} threads={server ? [...today, ...previous] : today} open={open} />
-        {server ? null : <Group title="Previous 7 days" threads={previous} open={open} />}
-        {server && !saved ? <p role="status" className="px-3 py-2 text-caption text-fg-3">Loading saved conversations…</p> : null}
-        {saved?.phase === "unavailable" ? <p role="status" className="px-3 py-2 text-caption text-fg-2">{saved.message}</p> : null}
-        {saved?.phase === "loaded" && saved.partial ? (
-          <p className="px-3 py-2 text-caption text-fg-3">Some matters’ conversations could not be listed.</p>
-        ) : null}
-        {empty && (!server || saved) ? (
-          <p className="px-3 py-2 text-caption text-fg-3">
-            {q ? "No conversation here matches." : server ? "Conversations you file to a matter appear here." : "Questions you ask in this browser appear here."}
-          </p>
-        ) : null}
-      </div>
-      {server ? null : <p className="px-3 pt-1 text-caption text-fg-3">Only threads started in this browser are listed.</p>}
+    <div>
+      {section("Pinned", pinned)}
+      {groups.map((g) => section(g.matter, unpinned(g.threads)))}
+      {section("Recent conversations", unpinned(local))}
+      {archived.length ? (
+        // Archived starts folded: it opens only once you ask for it.
+        <Fold title="Archived" open={folded.includes("Archived")} onToggle={() => onFold("Archived")}>
+          {rows(archived)}
+        </Fold>
+      ) : null}
+      {server && !saved ? <p role="status" className="px-2.5 py-2 text-caption text-fg-3">Loading saved conversations…</p> : null}
+      {saved?.phase === "unavailable" ? <p role="status" className="px-2.5 py-2 text-caption text-fg-2">{saved.message}</p> : null}
+      {saved?.phase === "loaded" && saved.partial ? (
+        <p className="px-2.5 py-2 text-caption text-fg-3">Some matters’ conversations could not be listed.</p>
+      ) : null}
+      {empty && (!server || saved) ? (
+        <p className="px-2.5 py-3 text-caption text-fg-3">
+          {server ? "Your conversations appear here. Right-click one to pin, rename or copy its link." : "Questions you ask in this browser appear here."}
+        </p>
+      ) : null}
     </div>
   );
 }
 
-function Group({ title, threads, open }: { title: string; threads: LocalThread[]; open: string | null }) {
-  if (threads.length === 0) return null;
-  return (
-    <section aria-label={title} className="mt-2">
-      <h3 className="px-3 pb-1 text-caption text-fg-3">{title}</h3>
-      <ul>
-        {threads.map((t) => (
-          <li key={t.id}>
-            <Link
-              href={`/app?c=${encodeURIComponent(t.id)}`}
-              aria-current={open === t.id ? "page" : undefined}
-              className="flex min-h-11 items-center truncate rounded-lg px-3 text-body text-fg-2 transition-colors duration-150 hover:bg-wash-2 hover:text-fg aria-[current=page]:bg-wash-2 aria-[current=page]:text-fg"
-            >
-              <span className="truncate">{t.title}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
 
 /** Initials on ink, like a signature; a neutral outline until a name is set. */
 function Avatar({ name }: { name: string | null }) {
@@ -349,9 +428,21 @@ function UserMenu({ who, compact = false }: { who: Who; compact?: boolean }) {
   const [browserName] = useDisplayName();
   // A server identity wins; only the shared passcode, which has none, names you from this browser.
   const name = identity?.name ?? (passcode ? browserName : null);
-  const [nicknames, setNicknames] = useNicknamesOn();
-  const earned = persona(useActivity());
   const [naming, setNaming] = React.useState(false);
+  const [settings, setSettings] = React.useState(false);
+  const openSearch = React.useContext(SearchCtx);
+  // ⇧⌘, opens Settings, as in Claude.
+  React.useEffect(() => {
+    if (compact !== who.expandedMenu) return;
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key === ",") {
+        e.preventDefault();
+        setSettings(true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [compact, who.expandedMenu]);
   const access = identity
     ? `${identity.role}${account ? "" : " · demo"}`
     : account ? "Your account" : passcode ? "Shared passcode" : "Demo · synthetic data";
@@ -361,14 +452,14 @@ function UserMenu({ who, compact = false }: { who: Who; compact?: boolean }) {
       aria-label={name ? `Account — ${name}` : "Account"}
       className={
         compact
-          ? "grid size-11 place-items-center rounded-lg transition-colors duration-150 hover:bg-wash-2"
-          : "flex min-h-12 w-full items-center gap-2.5 rounded-lg px-2 text-left transition-colors duration-150 hover:bg-wash-2"
+          ? "grid size-11 place-items-center rounded-lg transition-colors duration-150 hover:bg-wash-2 md:size-9"
+          : "flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2 text-left transition-colors duration-150 hover:bg-wash-2 md:min-h-10"
       }
     >
       <Avatar name={name} />
       {compact ? null : (
         <span className="flex min-w-0 flex-col leading-tight">
-          <span className="truncate text-body font-medium text-fg">{name ?? (passcode ? "Set browser display name" : "Your account")}</span>
+          <span className="truncate text-ui font-medium text-fg">{name ?? (passcode ? "Set browser display name" : "Your account")}</span>
           <span className="truncate text-caption text-fg-3">{access}</span>
         </span>
       )}
@@ -394,42 +485,35 @@ function UserMenu({ who, compact = false }: { who: Who; compact?: boolean }) {
             </span>
           </div>
           <DropdownMenuSeparator />
+          <DropdownMenuItem className="min-h-9" onSelect={() => setSettings(true)}>
+            <Settings className="size-4" aria-hidden />
+            Settings
+            <span className="ml-auto text-caption text-fg-3">⇧⌘,</span>
+          </DropdownMenuItem>
+          <DropdownMenuItem className="min-h-9" onSelect={() => openSearch()}>
+            <Search className="size-4" aria-hidden />
+            Search
+            <span className="ml-auto text-caption text-fg-3">⌘K</span>
+          </DropdownMenuItem>
           {passcode ? (
-            <DropdownMenuItem className="min-h-11" onSelect={() => setNaming(true)}>
+            <DropdownMenuItem className="min-h-9" onSelect={() => setNaming(true)}>
               <PenLine className="size-4" aria-hidden />
               {name ? "Change your name" : "What should we call you?"}
             </DropdownMenuItem>
           ) : null}
-          <DropdownMenuCheckboxItem
-            className="min-h-11"
-            checked={nicknames}
-            onCheckedChange={(on) => setNicknames(on === true)}
-            onSelect={(e) => e.preventDefault()}
-          >
-            Nicknames from when I work
-          </DropdownMenuCheckboxItem>
-          <DropdownMenuLabel className="text-caption font-normal text-fg-3">
-            {nicknames && earned
-              ? `You’re a ${PERSONA_NAME[earned]}: ${PERSONA_REASON[earned]}.`
-              : "From the time you open the console, and from your habits over a few days. Read in this browser only; never sent anywhere."}
-          </DropdownMenuLabel>
-          <DropdownMenuItem className="min-h-11" onSelect={() => forgetActivity()}>
-            <History className="size-4" aria-hidden />
-            Forget my pattern
-          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuLabel className="text-caption font-normal text-fg-3">
             {account
               ? identity
-                ? "You are signed in with your own account: the matters you can open and the files you upload are tied to it."
-                : "You are signed in with your own account, but its details could not be read just now. Reload to try again."
+                ? "Signed in with your own account: the matters you can open and the files you upload are tied to it."
+                : "Signed in with your own account, but its details could not be read just now. Reload to try again."
               : passcode
-              ? "There are no personal accounts yet: everyone signs in with the shared passcode. Your display name is stored in this browser only; it is not your account identity."
+              ? "Shared passcode: your display name is stored in this browser only; it is not your account identity."
               : "Demo workspace: recorded examples and synthetic data only. No live legal research or client documents."}
           </DropdownMenuLabel>
           <form action={logoutAction}>
             <DropdownMenuItem asChild>
-              <button type="submit" className="flex min-h-11 w-full items-center gap-2">
+              <button type="submit" className="flex min-h-9 w-full items-center gap-2">
                 <LogOut className="size-4" aria-hidden />
                 Sign out
               </button>
@@ -438,6 +522,7 @@ function UserMenu({ who, compact = false }: { who: Who; compact?: boolean }) {
         </DropdownMenuContent>
       </DropdownMenu>
       {passcode ? <NameDialog open={naming} onOpenChange={setNaming} /> : null}
+      <SettingsDialog open={settings} onOpenChange={setSettings} email={identity?.email} access={access} />
     </>
   );
 }

@@ -3,14 +3,13 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowUpRight, Briefcase, FileText, Plus } from "lucide-react";
+import { Briefcase, FileText, Ghost, Plus } from "lucide-react";
 import { PromptBox, type AttachOutcome, type ComposerHandle, type ComposerTool, type DocumentLookup, type WebMode } from "@/components/ui/prompt-box";
 import type { CitationGroup } from "@/lib/thread";
 import { chosenOrDefault, toggleSource } from "@/lib/sources";
 import { conversationPollDelay, conversationTurns, restoreQueued, stillQueued } from "@/lib/conversation";
 import { draftableAnswerKey } from "@/lib/draft-source";
 import { threadDocuments, type ThreadDocument } from "@/lib/thread-documents";
-import { STARTER_QUESTIONS } from "@/lib/starter-questions";
 import { documentReadinessAction, findDocumentsAction, loadComposerContext, sendAction, webResearchAction, type ComposerContext, type MatterHistory, type ThreadLoad, type TurnState } from "./actions";
 import { vaultUploadAction } from "./vault/actions";
 import { TurnView, type Turn } from "./answer";
@@ -18,6 +17,9 @@ import { SourcePanel, type OpenSource } from "./source-panel";
 import { NEW_THREAD, recordActivity, rememberCarried, rememberedCarried, rememberQueued, rememberedQueued, rememberThread, rememberThreadSources, stashResume, takeResume, useThreadSources } from "./local-store";
 import { MatterHistoryMenu } from "./matter-history";
 import { Welcome } from "./welcome";
+import { ConversationTitle, autoTitle } from "./conversation-title";
+import { announceNewChat } from "./new-chat";
+import { flushSync } from "react-dom";
 
 const INTERRUPTED: TurnState = { phase: "failed", error: { kind: "transport_error", route: "/v2/conversation/send", message: "The connection was interrupted." } };
 
@@ -65,6 +67,7 @@ export function AskWorkspace({ initialConversationId, initialTurns, initialMatte
 }) {
   const [context, setContext] = React.useState(initialContext);
   const [conversationId, setConversationId] = React.useState(initialConversationId);
+  const [incognito, setIncognito] = React.useState(false);
   const [turns, setTurns] = React.useState<readonly Turn[]>(() => restoreQueued(initialTurns, rememberedQueued()));
   // Live, not computed once: the composer remounts when the empty-thread layout gives way to
   // the thread layout, and it reads this value when it mounts.
@@ -171,6 +174,15 @@ export function AskWorkspace({ initialConversationId, initialTurns, initialMatte
     setSource({ conversationId: cid, group, activeId });
   }, []);
 
+  /** The first question moves the composer from the middle of the screen to the bottom:
+   *  one view transition (the console's one orchestrated moment). Later turns just rise in. */
+  function morph(update: () => void) {
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (turns.length === 0 && doc.startViewTransition && !reduce) doc.startViewTransition(() => flushSync(update));
+    else update();
+  }
+
   async function send(text: string, selectedTool: Exclude<ComposerTool, "web">, fileIds: readonly string[], retry?: Turn, restart = false,
     documents: readonly ThreadDocument[] = []) {
     if (requestInFlight.current || queuedSignature) return;
@@ -182,12 +194,12 @@ export function AskWorkspace({ initialConversationId, initialTurns, initialMatte
     const request = retry?.request
       ? { ...retry.request, conversationId: restart ? conversationId : retry.request.conversationId }
       : { text, tool: selectedTool, fileIds, sources: chosen, matterId, conversationId, asOf };
-    if (!retry || restart) recordActivity(new Date());
+    if ((!retry || restart) && !incognito) recordActivity(new Date());
     // Before the turn is added: adding the first turn swaps the composer into the thread
     // layout, and the new composer reads `carried` once, when it mounts.
     if (!retry) setCarried(documents);
     setSending(true);
-    setTurns((all) => retry && !restart ? all.map((turn) => turn.key === key ? { ...turn, state: null } : turn) : [...all, { key, question: text, state: null, request }]);
+    morph(() => setTurns((all) => retry && !restart ? all.map((turn) => turn.key === key ? { ...turn, state: null } : turn) : [...all, { key, question: text, state: null, request }]));
     requestAnimationFrame(() => endRef.current?.scrollIntoView({ block: "end", behavior: "instant" }));
     try {
       const state = await sendAction({ conversationId: request.conversationId, requestId: key,
@@ -216,10 +228,14 @@ export function AskWorkspace({ initialConversationId, initialTurns, initialMatte
       if (state.phase === "answered" || state.phase === "queued") {
         setConversationId(state.conversationId);
         setMatterId(request.matterId);
-        rememberThread(state.conversationId, text);
-        if (!retry) rememberCarried(state.conversationId, documents);
-        rememberThreadSources(state.conversationId, request.sources);
-        window.history.replaceState(null, "", `/app?c=${encodeURIComponent(state.conversationId)}`);
+        // Incognito: nothing about this conversation is kept in this browser (no history
+        // entry, no sidebar row, no address-bar link to reopen it).
+        if (!incognito) {
+          rememberThread(state.conversationId, text);
+          if (!retry) rememberCarried(state.conversationId, documents);
+          rememberThreadSources(state.conversationId, request.sources);
+          window.history.replaceState(null, "", `/app?c=${encodeURIComponent(state.conversationId)}`);
+        }
       }
     } catch {
       if (lifetime.current === generation) setTurns((all) => all.map((turn) => turn.key === key ? { ...turn, state: INTERRUPTED } : turn));
@@ -234,9 +250,9 @@ export function AskWorkspace({ initialConversationId, initialTurns, initialMatte
     requestInFlight.current = true;
     const generation = lifetime.current;
     const key = crypto.randomUUID();
-    recordActivity(new Date());
+    if (!incognito) recordActivity(new Date());
     setSending(true);
-    setTurns((all) => [...all, { key, question: text, state: null, web: { state: null, mode } }]);
+    morph(() => setTurns((all) => [...all, { key, question: text, state: null, web: { state: null, mode } }]));
     requestAnimationFrame(() => endRef.current?.scrollIntoView({ block: "end", behavior: "instant" }));
     try {
       const result = await webResearchAction({ query: text, mode, externalSearchConsent: consent });
@@ -304,31 +320,27 @@ export function AskWorkspace({ initialConversationId, initialTurns, initialMatte
 
   return <div ref={workspaceRef} className="ask-workspace flex min-h-dvh min-w-0 flex-1">
     <div className="flex min-w-0 flex-1 flex-col">
-      <header className="flex min-h-18 flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3 md:px-8">
+      <header className="flex min-h-14 flex-wrap items-center justify-between gap-1 border-b border-line px-5 py-2 md:px-8">
         <div className="min-w-0 basis-full min-[480px]:flex-1 min-[480px]:basis-auto">
-          <p className="flex items-center gap-1.5 whitespace-nowrap text-caption text-fg-3"><Briefcase className="size-3.5" aria-hidden />{activeMatter?.name ?? (matterId ? "Filed matter" : "Unfiled workspace")}{conversationId ? <span>· Saved</span> : null}</p>
-          <h1 className="mt-0.5 truncate text-body font-medium text-fg">{empty ? "New conversation" : title === "New conversation" ? turns[0]?.question : title}</h1>
+          <p className="flex items-center gap-1.5 whitespace-nowrap text-caption text-fg-3"><Briefcase className="size-3.5" aria-hidden />{activeMatter?.name ?? (matterId ? "Filed matter" : "Unfiled workspace")}{conversationId && !incognito ? <span>· Saved</span> : null}{incognito ? <span className="ml-1.5 inline-flex items-center gap-1 rounded-[4px] bg-fg px-1.5 leading-4 text-ground"><Ghost className="size-3" aria-hidden />Incognito</span> : null}{demo ? <span title="Recorded examples in a synthetic workspace. No live legal research or client data." className="ml-1.5 rounded-[4px] border border-line-2 px-1.5 leading-4 text-fg-2">Demo<span className="sr-only">: recorded examples in a synthetic workspace. No live legal research or client data.</span></span> : null}</p>
+          <ConversationTitle id={empty || incognito ? null : conversationId} fallback={empty ? "New conversation" : title === "New conversation" ? autoTitle(turns[0]?.question ?? title) : title} />
         </div>
+        {empty ? <button type="button" onClick={() => setIncognito((v) => !v)} aria-pressed={incognito}
+          aria-label={incognito ? "Turn off incognito chat" : "Start an incognito chat"}
+          title={incognito ? "Incognito on: this chat is not kept in this browser's history" : "Incognito chat: not kept in this browser's history"}
+          className={`grid size-8 place-items-center rounded-chip transition-colors duration-150 max-sm:size-11 ${incognito ? "bg-fg text-ground" : "text-fg-2 hover:bg-wash-2 hover:text-fg"}`}>
+          <Ghost className="size-4" aria-hidden />
+        </button> : null}
         <MatterHistoryMenu key={matterId ?? "unfiled"} matterId={matterId} initialHistory={initialHistory} />
-        <Link href="/app/vault" className="flex min-h-11 items-center gap-2 rounded-chip px-3 text-ui text-fg-2 hover:bg-wash-2"><FileText className="size-4" aria-hidden /><span>Documents</span><ArrowUpRight className="size-3.5" aria-hidden /></Link>
-        {!empty ? <a href="/app" className="flex min-h-11 items-center gap-2 rounded-chip border border-line-control px-3 text-ui text-fg"><Plus className="size-4" aria-hidden /><span>New</span></a> : null}
+        <Link href="/app/vault" className="flex min-h-8 items-center gap-1.5 rounded-chip px-2.5 text-ui text-fg-2 transition-colors duration-150 hover:bg-wash-2 hover:text-fg max-sm:min-h-11"><FileText className="size-4" aria-hidden /><span>Documents</span></Link>
+        {!empty ? <Link href="/app" onClick={announceNewChat} className="flex min-h-8 items-center gap-1.5 rounded-chip border border-line-2 px-2.5 text-ui text-fg transition-colors duration-150 hover:bg-wash-2 max-sm:min-h-11"><Plus className="size-4" aria-hidden /><span>New</span></Link> : null}
       </header>
-      {demo ? <p role="note" className="border-b border-line bg-wash px-5 py-2 text-caption text-fg-2 md:px-8">Demo · recorded examples in a synthetic workspace. No live legal research or client data.</p> : null}
       {sharedPasscode ? <p role="note" className="border-b border-line bg-wash px-5 py-2 text-caption text-fg-2 md:px-8">Shared passcode · this session does not identify individual lawyers or enforce matter membership. Do not upload client-confidential files.</p> : null}
       {empty ? <div className="flex flex-1 flex-col items-center justify-center gap-7 px-4 pt-12 pb-[12vh]">
         {loadProblem ? <p role="status" className="max-w-[560px] rounded-card border border-line-2 bg-wash px-4 py-3 text-body text-fg-2">{loadProblem}</p> : null}
-        <Welcome />
-        <div className="w-full max-w-[720px]" ref={composerRef}>{input}</div>
-        <section aria-labelledby="starters-heading" className="flex w-full max-w-[720px] flex-col gap-2">
-          <h2 id="starters-heading" className="text-caption text-fg-3">Try a question</h2>
-          <ul className="grid gap-2 sm:grid-cols-2">
-            {STARTER_QUESTIONS.map((q) => <li key={q} className="flex">
-              <button type="button" onClick={() => { setTool("research"); composerApi.current?.setText(q); composerRef.current?.querySelector("textarea")?.focus(); }}
-                className="flex min-h-11 w-full items-start rounded-card border border-line px-3 py-2.5 text-left text-body text-fg-2 transition-colors hover:border-line-2 hover:bg-wash hover:text-fg focus-visible:outline-2 focus-visible:outline-fg">{q}</button>
-            </li>)}
-          </ul>
-        </section>
-        <p className="max-w-[560px] text-center text-ui text-fg-3">{tool === "web" ? "Public reports are research leads. Verify any live court status in official records." : "Research with exact passages. See what was searched, what was used, and what remains unanswered."}</p>
+        <div className="c-greet"><Welcome /></div>
+        {incognito ? <p className="c-fade -mt-3 inline-flex items-center gap-1.5 text-ui text-fg-2"><Ghost className="size-3.5" aria-hidden />Incognito chat · not kept in this browser&rsquo;s history. The service still records its audit trail.</p> : null}
+        <div className="c-compose-in w-full max-w-[720px]" ref={composerRef} style={{ viewTransitionName: "c-composer" }}>{input}</div>
       </div> : <>
         <div className="flex-1 px-4 pt-9 pb-8 md:px-8"><div className="mx-auto flex w-full max-w-[680px] flex-col gap-12">
           {turns.map((turn) => <TurnView key={turn.key} turn={turn}
@@ -338,7 +350,7 @@ export function AskWorkspace({ initialConversationId, initialTurns, initialMatte
             onResearchWeb={(question) => { setTool("web"); composerApi.current?.setText(question.slice(0, 800)); composerRef.current?.querySelector("textarea")?.focus(); }} />)}
           <div ref={endRef} />
         </div></div>
-        <div className="sticky bottom-0 z-10 border-t border-line bg-ground px-4 pt-4 pb-4 md:px-8"><div className="mx-auto w-full max-w-[680px]" ref={composerRef}>{input}</div>
+        <div className="sticky bottom-0 z-10 border-t border-line bg-ground px-4 pt-4 pb-4 md:px-8"><div className="mx-auto w-full max-w-[680px]" ref={composerRef} style={{ viewTransitionName: "c-composer" }}>{input}</div>
           <p role="status" className="mx-auto mt-2 max-w-[680px] text-center text-caption text-fg-3">{sending ? tool === "web" ? "Searching public sources…" : "Sending your request…" : uncertain ? "Recover the interrupted request above before sending another question, or start a new conversation." : queuedSignature ? "Your request is saved while work completes." : tool === "web" ? "Public reports are not verified law or court docket records." : "Answers may be incomplete. Review the cited passages before relying on them."}</p>
         </div>
       </>}

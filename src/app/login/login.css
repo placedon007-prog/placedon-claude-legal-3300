@@ -30,8 +30,10 @@
 @media (min-width: 960px) { .auth-brand { display: flex; } }
 
 .auth-brand-top { display: flex; align-items: center; gap: 0.7rem; }
-/* The mark draws its tile in currentColor and its planes in --c-ground: paper tile, ink planes. */
-.auth-mark { width: 32px; height: 32px; flex: none; color: var(--brand-paper); --c-ground: var(--brand-ink); }
+/* The mark as the owner supplied it — black tile, white planes — with a hairline so the
+   tile reads on the dark panel (an inverted white tile looked wrong). */
+.auth-mark { width: 32px; height: 32px; flex: none; color: #000; --c-ground: #fff; }
+.auth-mark rect { stroke: rgb(255 255 255 / 0.22); stroke-width: 28px; }
 .auth-wordmark { font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; }
 
 .auth-claim { max-width: 30rem; }

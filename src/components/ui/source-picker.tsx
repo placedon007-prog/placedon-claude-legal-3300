@@ -26,16 +26,6 @@ const SOURCE_COPY: Record<string, { label: string; note: string }> = {
   vault: { label: "Wall System", note: "Your stored documents · supporting material" },
 };
 
-/** The flag identifies jurisdiction; it does not imply a government affiliation. */
-function IndiaFlag({ decorative = false }: { decorative?: boolean }) {
-  return <svg viewBox="0 0 30 20" role={decorative ? undefined : "img"} aria-label={decorative ? undefined : "India"} aria-hidden={decorative || undefined} className="source-india-flag">
-    <rect width="30" height="20" fill="#fff" />
-    <path d="M0 0h30v6.67H0Z" fill="#FF9933" />
-    <path d="M0 13.33h30V20H0Z" fill="#138808" />
-    <circle cx="15" cy="10" r="3.1" fill="none" stroke="#000080" strokeWidth="0.8" />
-    {Array.from({ length: 24 }, (_, i) => <line key={i} x1="15" y1="10" x2="15" y2="7.15" transform={`rotate(${i * 15} 15 10)`} stroke="#000080" strokeWidth="0.3" />)}
-  </svg>;
-}
 
 function SourceMark({ body }: { body: SourceBody }) {
   if (body.id === "vault") return <span className="source-identity source-identity-file"><FolderOpen className="size-5" aria-hidden /></span>;
@@ -119,14 +109,14 @@ export function SourcesChip({ bodies, integrations, failed, failureMessage, refr
   const renderRow = (body: SourceBody) => <SourceRow key={body.id} body={body} selected={chosen.includes(body.id)} last={n === 1 && chosen.includes(body.id)} constraintId={constraintId} onToggle={() => onToggle(body.id)} />;
   return <Popover open={open} onOpenChange={setOpen}>
     <PopoverTrigger asChild><button ref={triggerRef} type="button" {...inputEvents} data-motion={motion} className="source-picker-trigger" aria-label={`${n} source${n === 1 ? "" : "s"} — choose what is searched`}>
-      {indiaSelected ? <IndiaFlag /> : documents.some((body) => chosen.includes(body.id)) ? <FileText className="size-4" aria-hidden /> : <Library className="size-4" aria-hidden />}
-      <span key={n} className="source-picker-count" aria-live="polite">{n} source{n === 1 ? "" : "s"}</span>
+      {indiaSelected ? null : documents.some((body) => chosen.includes(body.id)) ? <FileText className="size-4" aria-hidden /> : <Library className="size-4" aria-hidden />}
+      <span key={n} className="source-picker-count" aria-live="polite">{indiaSelected ? "India · " : ""}{n} source{n === 1 ? "" : "s"}</span>
     </button></PopoverTrigger>
     <PopoverContent side="top" align="start" sideOffset={8} collisionPadding={12} onCloseAutoFocus={(event) => { if (browsing.current) { event.preventDefault(); browsing.current = false; } }} className="source-picker" data-motion={motion} {...inputEvents} aria-labelledby={titleId}>
       <div className="source-picker-heading"><div><h2 id={titleId} className="text-title font-medium">Search sources</h2><p className="text-ui text-fg-3">Chosen for your next question.</p></div>
         <button type="button" className="source-picker-close" onClick={() => setOpen(false)} aria-label="Close source picker"><X className="size-4" aria-hidden /></button></div>
       <div className="source-picker-catalog">
-        {india.length + indiaUnavailable.length > 0 && <section className="source-picker-group" aria-label="India sources"><h3 className="source-picker-country"><IndiaFlag decorative /><span>India</span><span>{india.length + indiaUnavailable.length} sources</span></h3><ul className="source-picker-list">{india.map(renderRow)}{indiaUnavailable.map((body) => <li key={body.id} className="source-picker-unavailable-row"><SourceMark body={body} /><span><strong>{body.name}</strong><small>{statusLine(body)}</small></span></li>)}</ul></section>}
+        {india.length + indiaUnavailable.length > 0 && <section className="source-picker-group" aria-label="India sources"><h3 className="source-picker-country"><span>India</span><span>{india.length + indiaUnavailable.length} sources</span></h3><ul className="source-picker-list">{india.map(renderRow)}{indiaUnavailable.map((body) => <li key={body.id} className="source-picker-unavailable-row"><SourceMark body={body} /><span><strong>{body.name}</strong><small>{statusLine(body)}</small></span></li>)}</ul></section>}
         {documents.length > 0 && <section className="source-picker-group" aria-label="Your documents"><h3 className="source-picker-section-label">Your workspace</h3><ul className="source-picker-list">{documents.map(renderRow)}</ul>{onBrowseFiles && <button type="button" className="source-vault-browse" onClick={() => { browsing.current = true; setOpen(false); onBrowseFiles(); }}><FolderOpen className="size-4" aria-hidden /><span>Choose stored files</span><span>{fileCount ? `${fileCount} attached` : "Browse"}</span></button>}{integrations.filter((item) => item.id === "imanage").map((item) => <div key={item.id} className="source-integration-note" role="note"><span className="source-integration-brand" aria-hidden="true">iManage</span><span><strong>iManage integration</strong><small>{item.message}</small></span><span className="source-integration-state">{item.can_connect ? "Ready" : "Admin setup"}</span></div>)}</section>}
         {otherAvailable.length > 0 && <section className="source-picker-group" aria-label="Additional sources"><h3 className="source-picker-section-label">Additional sources</h3><ul className="source-picker-list">{otherAvailable.map(renderRow)}</ul></section>}
         {unavailable.length > 0 && <details className="source-picker-unavailable"><summary><span>Other sources <span className="text-fg-3">· {unavailable.length} unavailable</span></span><ChevronDown className="size-4" aria-hidden /></summary>

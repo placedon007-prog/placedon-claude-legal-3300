@@ -10,7 +10,7 @@ export function PlacedonMark({ className, title }: { className?: string; title?:
   return (
     <svg
       viewBox="0 0 1024 1024"
-      className={className}
+      className={className ? `pd-mark ${className}` : "pd-mark"}
       role={title ? "img" : undefined}
       aria-hidden={title ? undefined : true}
       aria-label={title}

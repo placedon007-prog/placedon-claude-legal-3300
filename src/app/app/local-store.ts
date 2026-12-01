@@ -13,6 +13,7 @@ import type { QueuedMemory } from "@/lib/conversation";
 import type { ThreadDocument } from "@/lib/thread-documents";
 import { activityAt, cleanName, MAX_ACTIVITY, type Activity } from "@/lib/greeting";
 import { readStoredFacts, type StoredFact } from "@/lib/company-facts";
+import { THEME_KEY } from "@/lib/console-theme";
 
 const THREADS_KEY = "placedon.console.threads.v1";
 const SIDEBAR_KEY = "placedon.console.sidebar.v1";
@@ -315,4 +316,107 @@ export function useDocNames(): Readonly<Record<string, string>> {
       return {};
     }
   }, [raw]);
+}
+
+/* ── conversation names: renamed by the user, kept in this browser ───────────── */
+
+const TITLES_KEY = "placedon.console.titles.v1";
+
+function readTitles(raw: string | null): Record<string, string> {
+  try {
+    const parsed: unknown = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as Record<string, string>) : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Names the user gave conversations (double-click the title to rename). */
+export function useThreadTitles(): Readonly<Record<string, string>> {
+  const raw = useStored(TITLES_KEY);
+  return React.useMemo(() => readTitles(raw), [raw]);
+}
+
+/** Rename a conversation; an empty name goes back to the automatic one. */
+export function renameThread(id: string, title: string): void {
+  const all = readTitles(read(TITLES_KEY));
+  const clean = title.replace(/\s+/g, " ").trim().slice(0, 80);
+  if (clean) all[id] = clean;
+  else delete all[id];
+  write(TITLES_KEY, JSON.stringify(all));
+}
+
+/* ── theme: light (default) or dark, per browser ─────────────────────────────── */
+
+export type ConsoleTheme = "light" | "dark";
+
+export function useConsoleTheme(): [ConsoleTheme, (t: ConsoleTheme) => void] {
+  const raw = useStored(THEME_KEY);
+  const set = React.useCallback((t: ConsoleTheme) => write(THEME_KEY, t), []);
+  return [raw === "dark" ? "dark" : "light", set];
+}
+
+/* ── sidebar: pinned conversations and folded sections ───────────────────────── */
+
+const PINNED_KEY = "placedon.console.pinned.v1";
+const FOLDED_KEY = "placedon.console.folded.v1";
+
+function readList(raw: string | null): string[] {
+  try {
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Conversations pinned to the top of the sidebar, newest pin first. */
+export function usePinned(): readonly string[] {
+  const raw = useStored(PINNED_KEY);
+  return React.useMemo(() => readList(raw), [raw]);
+}
+
+export function togglePin(id: string): void {
+  const list = readList(read(PINNED_KEY));
+  write(PINNED_KEY, JSON.stringify(list.includes(id) ? list.filter((x) => x !== id) : [id, ...list].slice(0, 20)));
+}
+
+/** Remove a conversation from THIS browser's list (its pin and its name too). The server's copy is untouched. */
+export function forgetThread(id: string): void {
+  let list: LocalThread[] = [];
+  try {
+    const parsed: unknown = JSON.parse(read(THREADS_KEY) ?? "[]");
+    if (Array.isArray(parsed)) list = parsed as LocalThread[];
+  } catch {
+    list = [];
+  }
+  write(THREADS_KEY, JSON.stringify(list.filter((t) => t?.id !== id)));
+  write(PINNED_KEY, JSON.stringify(readList(read(PINNED_KEY)).filter((x) => x !== id)));
+  write(ARCHIVED_KEY, JSON.stringify(readList(read(ARCHIVED_KEY)).filter((x) => x !== id)));
+  renameThread(id, "");
+}
+
+/** Sidebar sections the user folded away (by title). */
+export function useFolded(): [readonly string[], (title: string) => void] {
+  const raw = useStored(FOLDED_KEY);
+  const folded = React.useMemo(() => readList(raw), [raw]);
+  const toggle = React.useCallback((title: string) => {
+    const list = readList(read(FOLDED_KEY));
+    write(FOLDED_KEY, JSON.stringify(list.includes(title) ? list.filter((x) => x !== title) : [...list, title]));
+  }, []);
+  return [folded, toggle];
+}
+
+const ARCHIVED_KEY = "placedon.console.archived.v1";
+
+/** Conversations archived out of Recent conversations (still reachable under Archived). */
+export function useArchived(): readonly string[] {
+  const raw = useStored(ARCHIVED_KEY);
+  return React.useMemo(() => readList(raw), [raw]);
+}
+
+export function toggleArchive(id: string): void {
+  const list = readList(read(ARCHIVED_KEY));
+  write(ARCHIVED_KEY, JSON.stringify(list.includes(id) ? list.filter((x) => x !== id) : [id, ...list]));
+  if (!list.includes(id)) write(PINNED_KEY, JSON.stringify(readList(read(PINNED_KEY)).filter((x) => x !== id)));
 }

@@ -27,7 +27,7 @@ export { SourcesChip } from "./source-picker";
 /** Below 640px the chips go icon-only (44px square) so the controls fit one row; the
  *  label stays as the accessible name through `chipLabel` (sr-only there). */
 export const chip =
-  "inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-body text-fg-2 transition-colors duration-150 hover:bg-wash-2 hover:text-fg aria-expanded:bg-wash-2 aria-expanded:text-fg max-sm:min-w-11 max-sm:justify-center max-sm:px-0";
+  "c-chip inline-flex min-h-8 items-center gap-1.5 rounded-full border border-line-2 px-3 text-ui text-fg-2 transition-colors duration-150 hover:bg-wash-2 hover:text-fg aria-expanded:bg-wash-2 aria-expanded:text-fg max-sm:min-h-11 max-sm:min-w-11 max-sm:justify-center max-sm:px-0";
 export const chipLabel = "max-sm:sr-only";
 
 /* ── the @ menu ───────────────────────────────────────────────────────────── */
