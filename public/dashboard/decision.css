@@ -152,3 +152,16 @@
 .draft-note .handoff {margin:0 0 18px;line-height:1.5}
 .handoff summary {cursor:pointer;font-weight:500}
 .handoff p {font-size:15px}
+
+.app-guide{display:flex;justify-content:center;gap:clamp(24px,6vw,100px);padding:14px 5%;background:#fff;border-bottom:1px solid #14292526}
+.app-guide a{display:flex;align-items:center;gap:10px;font-size:16px;min-height:46px}
+.app-guide img{width:26px;height:26px;object-fit:contain}
+.app-guide img+img{margin-left:-6px}
+.app-guide+.flows{padding-top:0}
+.app-guide+.flows>.flow:first-child{border:0}
+@media(max-width:755px){
+  .app-guide{display:grid;grid-template-columns:1fr 1.2fr;gap:4px 8px}
+  .app-guide a{gap:6px;font-size:14px}
+  .app-guide img{width:20px;height:20px}
+  .app-guide img+img{margin-left:-2px}
+}

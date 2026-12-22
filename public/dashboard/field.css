@@ -65,3 +65,27 @@
 .practice span{font-size:14px;margin-left:12px}
 #finding{font-weight:500;color:var(--leaf)}
 @media(max-width:700px){#home:before{background-image:linear-gradient(#08181599,transparent 31%,#0617184d 55%,#03161499),url(court-small.webp)}}
+
+/* Homepage reading guide */
+html:has(.case-index){scroll-padding-top:68px}
+.skip-case{position:fixed;top:10px;left:10px;transform:translateY(-160%);z-index:30;background:white;color:#142925;padding:12px}
+.skip-case:focus{transform:none}
+.case-index{display:flex;align-items:center;gap:clamp(12px,2vw,34px);position:sticky;top:0;z-index:5;padding:0 5%;border-bottom:1px solid #14292526;background:#fafaf6f5;backdrop-filter:blur(18px);font:500 14px/1.4 "Helvetica Neue",Arial,sans-serif}
+.case-index a{display:grid;place-items:center;min-height:54px;white-space:nowrap;color:#455751;text-decoration:none}
+.case-index a:first-child{font-size:21px;min-width:32px}
+.case-index a:is(:hover,[aria-current]){color:#12352a;box-shadow:inset 0 -2px}
+.case-index a:focus-visible{outline-offset:-2px}
+.case-index .index-pilot{margin-left:auto;color:#143b30}
+.delay-scale{height:5px;border-radius:6px;background:var(--line);max-width:340px;overflow:hidden}
+.delay-scale span{display:block;height:100%;background:var(--leaf);transform:scaleX(var(--portion, .483));transform-origin:left}
+#timing .delay-readout{font-size:15px;margin:14px 0 8px;color:var(--leaf)}
+#accepted{width:100%;max-width:340px!important}
+#note-actions:not([hidden]){display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+#note-actions button{cursor:pointer;font:inherit;font-size:14px;border:1px solid var(--leaf);border-radius:30px;color:var(--leaf);background:transparent;padding:8px 14px;min-height:44px}
+#note-actions #copy-note{background:var(--leaf);color:white}
+#note-status:not(:empty){width:100%;font-size:14px}
+@media(prefers-reduced-motion:no-preference){.delay-scale span{transition:transform .42s ease}}
+@media(max-width:960px){.case-index a:is([href="#teams"],[href="#latest"],[href="#pilot"]){display:none}}
+@media(max-width:700px){.case-index{justify-content:space-between;gap:4px;font-size:13px;padding-inline:3%}.case-index .index-pilot,.case-index a[href="#product"]{display:none}}
+@media(max-height:460px),print{.case-index{position:static}}
+@media print{.case-index{display:none}}

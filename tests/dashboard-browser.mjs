@@ -3,7 +3,7 @@ const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? "playwright")
 const origin = "http://127.0.0.1:" + (process.env.TEST_PORT || "3546");
 const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH});
 try {
-  for (const width of [360, 1440]) {
+  for (const width of [360, 720, 1440]) {
     const page = await browser.newPage({viewport:{width,height:900}, reducedMotion:"reduce"});
     page.setDefaultTimeout(5000);
     const errors = [], requests = [];
@@ -21,10 +21,36 @@ try {
     });
     const fits = async () => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),page.url());
     await page.goto(origin);
+    await page.keyboard.press("Tab");
+    assert.equal(await page.evaluate(() => document.activeElement.className), "skip-case");
+    if (width <= 750) {
+      await page.click(".toggle");
+      await page.click("nav summary");
+      await page.keyboard.press("Escape");
+      await page.keyboard.press("Escape");
+      assert.equal(await page.getAttribute(".toggle","aria-expanded"),"false");
+    }
     await page.click(".see-demo");
+    await page.click("summary:has-text('Prepare a client note')");
+    assert.match(await page.inputValue("#client-note"), /15 July/);
+    await page.fill("#client-note","Custom note for June 15");
     await page.selectOption("#accepted", "");
     assert.equal(await page.innerText("#new-date"), "Unknown");
+    assert.match(await page.inputValue("#client-note"), /acceptance record/);
+    await page.selectOption("#accepted","1");
+    assert.equal(await page.innerText("#impact"),"No delay");
+    await page.selectOption("#accepted","15");
+    assert.equal(await page.inputValue("#client-note"),"Custom note for June 15");
     await page.selectOption("#accepted","30");
+    assert.match(await page.inputValue("#client-note"), /29 more days/);
+    await page.click('.case-index a[href="#results"]');
+    await page.waitForSelector('.case-index a[href="#results"][aria-current="location"]');
+    assert.ok(await page.locator("#results").evaluate(el => el.getBoundingClientRect().top >= 54));
+    await page.click('.case-index a[href="#knowledge"]');
+    await page.click('[data-source="india-code"]');
+    await page.waitForSelector("#originDetail[open]");
+    await page.keyboard.press("Escape");
+    await page.click('.case-index a[href="#work"]');
     assert.equal(await page.innerText("#new-date"), "30 July");
     await page.selectOption("#practice","0,1,5");
     assert.equal(await page.locator(".matters > a:visible").count(),3);
@@ -56,6 +82,12 @@ try {
     await fits();
     for (const path of ["/dashboard/login.html","/dashboard/request-pilot.html","/dashboard/integrations.html","/dashboard/security.html"]) {
       const response = await page.goto(origin+path);
+      if (path.includes("integrations")) {
+        for (const id of ["word", "outlook", "docs", "meetings"]) {
+          await page.click('.app-guide a[href="#' + id + '"]');
+          assert.equal(await page.evaluate(() => document.activeElement.id), id);
+        }
+      }
       assert.equal(response.status(),200);
       assert.equal(response.headers()["x-content-type-options"],"nosniff");
       await fits();

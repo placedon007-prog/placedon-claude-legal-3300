@@ -1,6 +1,6 @@
 const nav = document.querySelector('nav');
 const toggle = nav.querySelector('.toggle');
-const compact = matchMedia('(max-width: 680px)');
+const compact = matchMedia('(max-width: 750px)');
 const activeMenu = () => nav.querySelector('.brief[open]');
 
 function closeNavigation() {

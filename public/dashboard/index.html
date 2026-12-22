@@ -24,7 +24,7 @@
 <link href="/dashboard/provision.css" rel="stylesheet"/>
 <script defer="" src="/dashboard/briefing.js"></script>
 <script defer src="/dashboard/provision.js"></script>
-<header id="home"><nav aria-label="Main"><a class="brand" href="/"><img alt="" src="/dashboard/mark.png"/>Placedon</a>
+<a class="skip-case" href="#estimate">Skip to the interactive example</a><header id="home"><nav aria-label="Main"><a class="brand" href="/"><img alt="" src="/dashboard/mark.png"/>Placedon</a>
 <button aria-controls="categories" aria-expanded="false" class="toggle" hidden="" type="button">Menu</button>
 <div class="links" id="categories">
 <details class="brief" name="navigation"><summary>Product</summary>
@@ -95,12 +95,25 @@ Three things to check before you email a client
 Built for Indian legal practice<span>Learn what we’re building and where the pilot stands.</span></a>
 </div></details><a class="mobile-pilot" href="/waitlist?intent=pilot">Request a pilot →</a></div>
 <div class="actions"><a href="/login">Log in</a><a class="btn" href="/waitlist?intent=pilot">Request a pilot</a></div></nav>
-<div class="hero"><h1>Legal intelligence for Indian lawyers.</h1><p class="hero-story">Find the provision, check it against the file and draft a reply your team can verify.</p><a class="btn" href="/waitlist?intent=pilot">Request a pilot<svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 20 20" width="20"><path d="M4 10h12m-6-6 6 6-6 6"></path></svg></a><a class="see-demo" href="#estimate">Try a sample case <span aria-hidden="true">↓</span></a></div><a aria-label="Explore the product" class="down" href="#estimate">↓</a></header>
-<main class="publicView"><section class="field field-grid field-sage payment-review" id="estimate" aria-labelledby="payment-title">
+<div class="hero"><h1>Legal intelligence for Indian lawyers.</h1><p class="hero-story">Compare contract drafts, check company records and trace a client answer back to Indian law.</p><a class="btn" href="/waitlist?intent=pilot">Request a pilot<svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 20 20" width="20"><path d="M4 10h12m-6-6 6 6-6 6"></path></svg></a><a class="see-demo" href="#estimate">Try a sample case <span aria-hidden="true">↓</span></a></div><a aria-label="Explore the product" class="down" href="#estimate">↓</a></header>
+<main class="publicView">
+<div class="case-index" role="navigation" aria-label="On this page">
+  <a href="#home" aria-label="Back to top">↑</a>
+  <a href="#estimate">Demo</a>
+  <a href="#work">Examples</a>
+  <a href="#product">Research</a>
+  <a href="#knowledge">Sources</a>
+  <a href="#teams">Teams</a>
+  <a href="#results">Results</a>
+  <a href="#latest">Briefing Room</a>
+  <a href="#pilot">Help</a>
+  <a class="index-pilot" href="/waitlist?intent=pilot">Request a pilot ↗</a>
+</div>
+<section class="field field-grid field-sage payment-review" id="estimate" aria-labelledby="payment-title">
   <div>
     <small>Contract review</small>
-    <h2 id="payment-title">Both drafts say 30 days. Why is payment later?</h2>
-    <p>On 1 June, a supplier issues an invoice for ₹10 lakh. The buyer changes just a few words. Now the payment clock starts when the buyer accepts the invoice.</p>
+    <h2 id="payment-title">Both drafts say 30 days. When is payment due?</h2>
+    <p>A supplier invoices ₹10 lakh on 1 June. The buyer wants the 30 days to start on acceptance. Change the acceptance date to see what that edit means for the supplier.</p>
     <div id="timing" hidden>
       <label for="accepted">When does the buyer accept?</label>
       <select id="accepted">
@@ -109,6 +122,8 @@ Built for Indian legal practice<span>Learn what we’re building and where the p
         <option value="30">30 June · End of month</option>
         <option value="">No acceptance recorded</option>
       </select>
+      <p class="delay-readout" role="status" id="impact">14 extra days</p>
+      <div class="delay-scale" aria-hidden="true"><span></span></div>
     </div>
     <a href="/waitlist?intent=pilot&amp;task=payment">Plan a contract review pilot <span aria-hidden="true">→</span></a>
   </div>
@@ -132,7 +147,12 @@ Built for Indian legal practice<span>Learn what we’re building and where the p
       <details>
         <summary>Prepare a client note</summary>
         <label for="client-note">Editable draft · Stays in this tab</label>
-        <textarea id="client-note" rows="5">The revised clause puts the payment date in the buyer’s hands. Can we keep the invoice date and agree a deadline for raising disputes?</textarea>
+        <textarea id="client-note" rows="6" autocomplete="off">The revised clause puts the payment date in the buyer’s hands. Can we keep the invoice date and agree a deadline for raising disputes?</textarea>
+        <div id="note-actions" hidden>
+          <button type="button" id="copy-note">Copy note</button>
+          <button type="button" id="reset-note">Restore sample</button>
+          <span role="status" id="note-status"></span>
+        </div>
       </details>
     </article>
   </div>
@@ -317,10 +337,20 @@ Built for Indian legal practice<span>Learn what we’re building and where the p
 <template id="note-hf"><div class="ksign"><img alt="" class="kicon partnerMark" height="30" src="/dashboard/hf.svg" width="30"/><div><h3>Hugging Face</h3><small>Model catalogue · Offline evaluation</small></div></div><div><p>Placedon’s experimental search uses a locally cached copy of all-MiniLM-L6-v2. It turns a question and the text of each section into lists of numbers, then compares them to find sections that may use different wording.</p><p>The public example is written in advance. It does not send a question or client document to a hosted model.</p><a class="go" href="https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2" rel="noopener noreferrer" target="_blank">Read the model card <span aria-hidden="true">→</span></a></div></template>
 <template id="note-langchain"><div class="ksign"><img alt="" class="kicon partnerMark" height="30" src="/dashboard/lang.svg" width="30"/><div><h3>LangChain</h3><small>Optional integration</small></div></div><div><p>A developer can use Placedon’s optional LangChain adapter to send contract text to the same extraction tool that Placedon uses directly. The adapter packages the result so another step can read it.</p><p>For a supplier agreement, the next step might be checking a notice period against the original clause. Connecting the steps cannot establish that the clause is current or that an amendment is missing.</p><a class="go" href="https://github.com/langchain-ai/langchain" rel="noopener noreferrer" target="_blank">View LangChain on GitHub<span aria-hidden="true">→</span></a></div></template>
 <dialog id="originDetail" aria-labelledby="originTitle"><button aria-label="Close source details" autofocus>×</button><div></div></dialog>
-<script src="/dashboard/origins.js" defer></script><section class="paths" id="teams"><div class="introline"><div><small>Solutions</small><h2>What needs to be on your desk by tomorrow?</h2></div><p>Different teams need different outputs. Explore a hearing note, a closing checklist and a recommendation for the business.</p></div><div class="pressgrid"><a href="/dashboard/solutions.html#litigation"><div class="plate chron"><div><b>Notice of termination</b><i>02 Jun　 Letter dated</i><i>06 Jun　 Courier receipt</i><i>09 Jun　 Receipt claimed</i></div></div><small>Litigation</small><h3>Prepare a hearing note</h3><p>Distinguish the date on a notice from the day it was delivered. Give counsel the record behind each entry.</p><span>See the chronology   →</span></a><a href="/dashboard/solutions.html#corporate"><div class="plate rows"><div><b>Notice periods</b><i>Meridian <em>30 days</em></i><i>Akash <em><mark>60 days</mark></em></i><i>Veda <em>30 days</em></i></div></div><small>Corporate</small><h3>Review a deal before closing</h3><p>Spot the supplier whose exit terms could delay a transition. Check the exception against the signed agreement.</p><span>Compare the terms   →</span></a><a href="/dashboard/solutions.html#counsel"><div class="plate memo"><div><b>Renewal decision</b><i>Proposed term　 24 months</i><i>Team policy　　 12 months</i><i>Check the early exit cost.</i></div></div><small>In-house</small><h3>Give the business a decision</h3><p>Explain the trade-off between a longer commitment and a lower price. Put the question for procurement in plain language.</p><span>Read the business note   →</span></a></div></section><section class="deep evidence"><div><small>Research and results</small><h2>How much faster can legal work get?</h2><p>A first draft is only part of the job. A fair comparison includes opening the source, correcting mistakes and getting sign-off.</p><p>We haven’t measured time savings for Placedon customers yet. Here’s what we can measure today and what independent researchers found.</p><a href="/dashboard/guide-services.html">Design a pilot with your team →</a></div><div>
-<article><strong>97.4%</strong><p>Placedon returned the intended Companies Act section first for 452 of 464 exact headings. All 464 appeared in the first five. This tests lookup, not the accuracy of legal advice.<br><a href="/dashboard/search-test.txt">Read the test record →</a></p></article>
-<article><strong>12–32%</strong><p>Less time spent across four tasks in a US study of law students using GPT-4. Quality gains varied. These are study results for another tool.<br><a href="https://scholarship.law.umn.edu/minnlrev/vol109/iss1/3/">Read the trial</a> · <a href="https://journals.sagepub.com/doi/10.1177/2755323X261427048">See the range</a></p></article>
-<article><strong>85.45%</strong><p>Of respondents who didn’t use AI in a 2025 Indian legal survey, this share saw legal research as a relevant use. The wider survey included 227 people, including students.<br><a href="https://www.manupatracademy.com/assets/pdf/Survey-Report-on-Adoption-of-AI-in-the-Indian-Legal-Landscape.pdf#page=20">Read the Indian survey →</a></p></article></div></section><section class="field" id="latest"><small>Latest from Placedon</small><h2>From the Briefing Room</h2><div class="field-cards"><article><h3>What our search test missed</h3><p>Twelve exact headings led to a different section first. See what we counted and what a pilot with real questions still needs to test.</p><a href="/dashboard/technology.html#search-test">See the results →</a></article><article><h3>Which draft did they approve?</h3><p>An email says “agreed”. An hour later the supplier changes the attachment. Follow the thread before recording approval.</p><a href="/dashboard/blog-email.html">Read the email guide →</a></article><article><h3>Who promised to send the file?</h3><p>A meeting can end with a proposal, a commitment or a request for instructions. Keep those apart when writing the follow-up.</p><a href="/dashboard/blog-meeting.html">Read the meeting guide →</a></article></div></section>
+<script src="/dashboard/origins.js" defer></script><section class="paths" id="teams"><div class="introline"><div><small>Solutions</small><h2>What needs to be on your desk by tomorrow?</h2></div><p>Different teams need different outputs. Explore a hearing note, a closing checklist and a recommendation for the business.</p></div><div class="pressgrid"><a href="/dashboard/solutions.html#litigation"><div class="plate chron"><div><b>Notice of termination</b><i>02 Jun　 Letter dated</i><i>06 Jun　 Courier receipt</i><i>09 Jun　 Receipt claimed</i></div></div><small>Litigation</small><h3>Prepare a hearing note</h3><p>Distinguish the date on a notice from the day it was delivered. Give counsel the record behind each entry.</p><span>See the chronology   →</span></a><a href="/dashboard/solutions.html#corporate"><div class="plate rows"><div><b>Notice periods</b><i>Meridian <em>30 days</em></i><i>Akash <em><mark>60 days</mark></em></i><i>Veda <em>30 days</em></i></div></div><small>Corporate</small><h3>Review a deal before closing</h3><p>Spot the supplier whose exit terms could delay a transition. Check the exception against the signed agreement.</p><span>Compare the terms   →</span></a><a href="/dashboard/solutions.html#counsel"><div class="plate memo"><div><b>Renewal decision</b><i>Proposed term　 24 months</i><i>Team policy　　 12 months</i><i>Check the early exit cost.</i></div></div><small>In-house</small><h3>Give the business a decision</h3><p>Explain the trade-off between a longer commitment and a lower price. Put the question for procurement in plain language.</p><span>Read the business note   →</span></a></div></section><section class="deep evidence" id="results">
+  <div>
+    <small>Search benchmark · 22 December 2026</small>
+    <h2>Can you find the right section by its heading?</h2>
+    <p>We took 464 section headings from the <i>Companies Act, 2013</i> and searched for each one exactly as written. We checked where its own section number appeared.</p>
+    <p>What if the client asks in their own words? That takes a separate test. We also need a lawyer to check the answer against the current law.</p>
+    <a href="/dashboard/technology.html#search-test">Explore the method →</a>
+  </div>
+  <div>
+    <article><strong>97.4%</strong><p>The correct section came first for 452 of the 464 headings. This measures search ranking only.</p></article>
+    <article><strong>12</strong><p>For twelve headings, a different section came first. The intended section still appeared among the first five results in every case.<br><a href="/dashboard/search-test.txt">Read the test record →</a></p></article>
+    <article><strong>Next</strong><p>For a pilot, try a plain-language question and a case with missing facts. Count corrections and time through sign-off. We have no measured customer time savings yet.<br><a href="/dashboard/guide-services.html">Plan a comparison →</a></p></article>
+  </div>
+</section><section class="field" id="latest"><small>Further reading</small><h2>From the Briefing Room</h2><div class="field-cards"><article><h3>How to check a source</h3><p>Check whether a passage covers the right date, supports the conclusion and leaves any facts unresolved.</p><a href="/dashboard/technology.html#method">Follow the checks →</a></article><article><h3>Which draft did they approve?</h3><p>An email says “agreed”. An hour later the supplier changes the attachment. Follow the thread before recording approval.</p><a href="/dashboard/blog-email.html">Read the email guide →</a></article><article><h3>Who promised to send the file?</h3><p>A meeting can end with a proposal, a commitment or a request for instructions. Keep those apart when writing the follow-up.</p><a href="/dashboard/blog-meeting.html">Read the meeting guide →</a></article></div></section>
 <section class="reading" id="pilot"><h2>Resources &amp; support</h2><div class="support-list">
 <details id="pilot-check"><summary>How do I try Placedon safely?</summary><p>Start with a practice file. Check for names, comments and hidden metadata before inviting a colleague.</p><a aria-label="Read More about How do I try Placedon safely?" class="read-link" href="/dashboard/guide-pilot-check.html">Read More<span aria-hidden="true">→</span></a></details>
 <details id="coverage"><summary>What can I search?</summary><p>The public examples use a fixed set of materials. For a firm pilot, ask which collections are available and how recently each was updated.</p><a aria-label="Read More about What can I search?" class="read-link" href="/dashboard/guide-coverage.html">Read More<span aria-hidden="true">→</span></a></details>

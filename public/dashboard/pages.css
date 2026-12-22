@@ -109,6 +109,6 @@ fieldset output,fieldset progress{display:block;font-size:14px;margin-top:12px;w
  #security p,#security fieldset{color:black;background:white}
 }
 .mobile-pilot{display:none}
-@media(max-width:680px){
+@media(max-width:750px){
  .links .mobile-pilot{display:block;padding:16px 5%;font-size:17px;background:#143b30;color:white}
 }

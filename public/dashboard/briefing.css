@@ -62,7 +62,7 @@ header:has(.brief[open]) .hero{visibility:hidden}
   nav{padding-inline:2.5%}
   .links,.actions{gap:16px;font-size:14px}
 }
-@media(max-width:680px){
+@media(max-width:750px){
   .toggle{order:3;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:10px 0}
   .toggle:focus-visible{outline:2px solid currentColor}
   .toggle[aria-expanded=false]+.links{display:none}
@@ -81,4 +81,11 @@ header:has(.brief[open]) .hero{visibility:hidden}
   .panel span{font-size:14px}
   .preview-sheet,.checklist{padding:14px 5%;font-size:14px}
   header:has(.toggle[aria-expanded=true]) .hero{visibility:hidden}
+}
+@media(max-width:750px){
+  nav .toggle,nav .actions a {min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+  nav .toggle[hidden],nav .actions .btn {display:none}
+  nav .links {width:100%}
+  nav .brief summary::after {content:"+"}
+  nav .brief[open] summary::after {content:"−"}
 }
