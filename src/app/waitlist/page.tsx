@@ -9,16 +9,12 @@ import { pageMetadata } from "@/lib/seo";
 import "./waitlist.css";
 
 export function generateMetadata() {
-  return pageMetadata("/waitlist");
+  return { ...pageMetadata("/waitlist"), robots: { index: false, follow: true } };
 }
 
-export default async function WaitlistPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ intent?: string }>;
-}) {
-  const { intent } = await searchParams;
-  const initialIntent = intent === "waitlist" ? "waitlist" : "pilot";
+export const dynamic = "force-dynamic";
+
+export default function WaitlistPage() {
   const { enabled, noticeVersion, consentVersion } = intakeConfiguration();
 
   return (
@@ -31,7 +27,6 @@ export default async function WaitlistPage({
           <Link href="/login">Sign in</Link>
         </div>
         <RequestForm
-          initialIntent={initialIntent}
           enabled={enabled}
           noticeVersion={noticeVersion || formContent.privacyNoticeVersion}
           consentVersion={consentVersion || formContent.consentVersion}

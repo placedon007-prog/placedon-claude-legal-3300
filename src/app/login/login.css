@@ -3,7 +3,7 @@
   place-items:center;
   min-height:100svh;
   padding:clamp(16px,4vw,56px);
-  background:linear-gradient(color-mix(in srgb,var(--c-fg) 26%,transparent),transparent),url(/media/placedon-court.png) center/cover;
+  background:linear-gradient(color-mix(in srgb,var(--c-fg) 26%,transparent),transparent),url(/dashboard/court.webp) center/cover;
 }
 .auth .auth-panel {
   box-sizing:border-box;
@@ -147,4 +147,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .auth-form input, .auth-submit { transition: none; }
+}
+@media (max-width:700px) {
+  .console.auth:not(.pilot-access) {
+    background-image:linear-gradient(color-mix(in srgb,var(--c-fg) 26%,transparent),transparent),url(/dashboard/court-small.webp);
+  }
 }

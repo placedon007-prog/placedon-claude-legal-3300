@@ -47,3 +47,6 @@
   .pilot-top {margin-bottom:18px}
   .pilot-access fieldset {row-gap:12px}
 }
+.pilot-plan {grid-column:1/-1;font-size:14px;line-height:1.5}
+.pilot-plan summary {cursor:pointer;font-weight:500}
+.pilot-reference {overflow-wrap:anywhere;font-size:14px}

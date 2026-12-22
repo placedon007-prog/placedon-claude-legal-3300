@@ -23,7 +23,7 @@
 .field-output {background:#fffffff0;padding:clamp(20px,2.4vw,42px);border-radius:15px;backdrop-filter:blur(20px);box-shadow:0 12px 40px #0b221f29}
 .payment-review {align-items:center}
 .payment-review small {display:block}
-.payment-review .field-photo {background-image:linear-gradient(#33200918,#33200938),url(chamber-light.png)}
+.payment-review .field-photo {background-image:linear-gradient(#33200918,#33200938),url(chamber-light.webp)}
 .payment-review .field-output {background:#fffdf5ed}
 .payment-review del {color:#813729;background:#f6ded8}
 .payment-review ins {color:#114935;background:#d5eddf;text-underline-offset:3px}
@@ -57,3 +57,11 @@
  .hero .see-demo {display:flex;justify-content:center;margin:8px 0 0}
 
 }
+#work [hidden],#estimate [hidden]{display:none!important}
+#timing,.practice{margin:24px 0}
+#timing label,.practice label,.payment-review label{display:block;font-size:15px;font-weight:500;margin-bottom:8px}
+#timing select,.practice select,#client-note{font:inherit;line-height:1.5;color:inherit;background:white;border:1px solid currentColor;border-radius:8px;padding:10px;max-width:100%;min-height:44px}
+#client-note{width:100%;font-size:16px}
+.practice span{font-size:14px;margin-left:12px}
+#finding{font-weight:500;color:var(--leaf)}
+@media(max-width:700px){#home:before{background-image:linear-gradient(#08181599,transparent 31%,#0617184d 55%,#03161499),url(court-small.webp)}}

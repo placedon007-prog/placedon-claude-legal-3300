@@ -19,7 +19,7 @@
 .answerShow input:checked+label,.answerShow label:hover{color:var(--ink);border-color:currentColor}
 .answerShow input:focus-visible+label{outline:2px solid currentColor;outline-offset:4px}
 .folioView{display:none;place-items:center;background:center/cover;border-radius:10px;min-height:clamp(520px,43vw,740px);padding:5% 9%;margin-top:20px}
-#resLaw{background-image:url(chamber-light.png)}
+#resLaw{background-image:url(chamber-light.webp)}
 #resTerms{background-image:url(document-review.jpg)}
 #resDraft{background-image:url(writing.jpg)}
 #askLaw:checked~#resLaw,#askTerms:checked~#resTerms,#askDraft:checked~#resDraft{display:grid}
@@ -46,8 +46,8 @@
 .pressgrid>a>p{font-size:17px;margin:14px 0 20px}
 .pressgrid>a>span{margin-top:auto;color:#195a47}
 .plate{width:100%;position:relative;isolation:isolate;display:grid;align-items:center;overflow:hidden;aspect-ratio:1.23;padding:9%;border-radius:7px;background:#d6d7c9 var(--art) center/cover}
-.chron{--art:url(supreme-court.jpg)}.rows{--art:url(library.jpg)}.memo{--art:url(writing.jpg)}
-.journal{--art:url(document-review.jpg)}.audio{--art:url(chambers.webp)}.studyart{--art:url(chamber-light.png)}
+.chron{--art:url(supreme-court.webp)}.rows{--art:url(library.jpg)}.memo{--art:url(writing.jpg)}
+.journal{--art:url(document-review.jpg)}.audio{--art:url(chambers.webp)}.studyart{--art:url(chamber-light.webp)}
 .plate>div{padding:8%;border-radius:12px;line-height:1.45}
 .plate b{display:block;font-weight:500;font-size:clamp(18px,1.45vw,26px);letter-spacing:-.025em;margin-bottom:15px}
 .plate i{display:block;font-style:normal;border-top:1px solid #122a2829;padding:9px 0;font-size:clamp(14px,1vw,19px)}
@@ -147,7 +147,7 @@
  .publicView .pressline{display:grid;gap:4px}
 }
 .publicView .feature-lead{grid-template-columns:37fr 58fr;gap:5%}
-.desk-art{position:relative;isolation:isolate;display:grid;grid-template-columns:51% 49%;align-items:center;background:#85978c var(--desk,url(chamber-light.png)) center/cover;padding:9% 5%;min-height:clamp(485px,40vw,740px);border-radius:9px;overflow:hidden}
+.desk-art{position:relative;isolation:isolate;display:grid;grid-template-columns:51% 49%;align-items:center;background:#85978c var(--desk,url(chamber-light.webp)) center/cover;padding:9% 5%;min-height:clamp(485px,40vw,740px);border-radius:9px;overflow:hidden}
 .art-outlook,.art-email{--desk:linear-gradient(135deg,#a1b6cb,#d9e2ed 60%,#bbc5d1)}
 .art-google,.art-sources{--desk:url(library.jpg)}
 .art-meetings,.art-whatsapp{--desk:url(chambers.webp)}

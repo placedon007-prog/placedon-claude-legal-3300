@@ -2,6 +2,15 @@
 
 <html lang="en"><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/>
 <title>Placedon — Legal intelligence for Indian lawyers</title>
+<link rel="canonical" href="https://placedon.com/">
+<meta property="og:title" content="Placedon — Legal intelligence for Indian lawyers">
+<meta property="og:description" content="Compare contracts, trace answers to Indian law and try a fictional legal matter before requesting a Placedon pilot.">
+<meta property="og:url" content="https://placedon.com/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://placedon.com/dashboard/court.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Compare contracts, trace answers to Indian law and try a fictional legal matter before requesting a Placedon pilot.">
+<script defer src="/dashboard/case.js"></script>
 <link rel="stylesheet" href="/dashboard/review.css">
 <link rel="stylesheet" href="/dashboard/field.css">
 <link href="/dashboard/base.css" rel="stylesheet"/>
@@ -86,11 +95,63 @@ Three things to check before you email a client
 Built for Indian legal practice<span>Learn what we’re building and where the pilot stands.</span></a>
 </div></details><a class="mobile-pilot" href="/waitlist?intent=pilot">Request a pilot →</a></div>
 <div class="actions"><a href="/login">Log in</a><a class="btn" href="/waitlist?intent=pilot">Request a pilot</a></div></nav>
-<div class="hero"><h1>Legal intelligence for Indian lawyers.</h1><p class="hero-story">Find the provision, check it against the file and draft a reply your team can verify.</p><a class="btn" href="/waitlist?intent=pilot">Request a pilot<svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 20 20" width="20"><path d="M4 10h12m-6-6 6 6-6 6"></path></svg></a><a class="see-demo" href="#product">See a sample answer <span aria-hidden="true">↓</span></a></div><a aria-label="Explore the product" class="down" href="#product">↓</a></header>
-<main class="publicView"><section class="deep" id="work">
+<div class="hero"><h1>Legal intelligence for Indian lawyers.</h1><p class="hero-story">Find the provision, check it against the file and draft a reply your team can verify.</p><a class="btn" href="/waitlist?intent=pilot">Request a pilot<svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 20 20" width="20"><path d="M4 10h12m-6-6 6 6-6 6"></path></svg></a><a class="see-demo" href="#estimate">Try a sample case <span aria-hidden="true">↓</span></a></div><a aria-label="Explore the product" class="down" href="#estimate">↓</a></header>
+<main class="publicView"><section class="field field-grid field-sage payment-review" id="estimate" aria-labelledby="payment-title">
+  <div>
+    <small>Contract review</small>
+    <h2 id="payment-title">Both drafts say 30 days. Why is payment later?</h2>
+    <p>On 1 June, a supplier issues an invoice for ₹10 lakh. The buyer changes just a few words. Now the payment clock starts when the buyer accepts the invoice.</p>
+    <div id="timing" hidden>
+      <label for="accepted">When does the buyer accept?</label>
+      <select id="accepted">
+        <option value="1">1 June · On receipt</option>
+        <option value="15" selected>15 June · Two weeks later</option>
+        <option value="30">30 June · End of month</option>
+        <option value="">No acceptance recorded</option>
+      </select>
+    </div>
+    <a href="/waitlist?intent=pilot&amp;task=payment">Plan a contract review pilot <span aria-hidden="true">→</span></a>
+  </div>
+  <div class="field-photo">
+    <article class="field-output">
+      <small>Fictional supply agreement · Clause 4</small>
+      <h3>When do the 30 days start?</h3>
+      <p>Payment is due 30 calendar days after <del>the invoice date</del> <ins>the buyer accepts the invoice</ins>.</p>
+      <div aria-live="polite" aria-atomic="true">
+        <dl>
+          <div><dt>Original draft</dt><dd>1 July</dd></div>
+          <div><dt>Buyer’s draft</dt><dd id="new-date">15 July</dd></div>
+        </dl>
+        <p id="finding">With acceptance on 15 June, the supplier waits 14 extra days for ₹10 lakh.</p>
+      </div>
+      <details>
+        <summary>Check the calculation</summary>
+        <p id="basis">Count the day after 15 June as day one. Day 30 falls on 15 July.</p>
+        <p>This example assumes calendar days with no holiday adjustment. Check the full agreement for a dispute window or a rule that treats silence as acceptance.</p>
+      </details>
+      <details>
+        <summary>Prepare a client note</summary>
+        <label for="client-note">Editable draft · Stays in this tab</label>
+        <textarea id="client-note" rows="5">The revised clause puts the payment date in the buyer’s hands. Can we keep the invoice date and agree a deadline for raising disputes?</textarea>
+      </details>
+    </article>
+  </div>
+</section><section class="deep" id="work">
   <small>Explore Placedon</small>
   <h2>Questions clients ask</h2>
   <p>Pick a sample case to see the documents, the answer and what still needs checking.</p>
+  <div class="practice" hidden>
+    <label for="practice">Choose your work</label>
+    <select id="practice">
+      <option value="all">All examples</option>
+      <option value="0,2,4">Law firms</option>
+      <option value="2,3,4,5">In-house counsel</option>
+      <option value="0,1,5">Company secretaries</option>
+      <option value="2,3,5">Founders</option>
+      <option value="0,1">Legal researchers</option>
+    </select>
+    <span role="status"></span>
+  </div>
   <div class="matters">
   <a href="/dashboard/corporate-intelligence.html">
     <div class="matter-photo"><img alt="" loading="lazy" src="/dashboard/photos/1486406146926-c627a92ad1ab.jpg">
@@ -259,31 +320,7 @@ Built for Indian legal practice<span>Learn what we’re building and where the p
 <script src="/dashboard/origins.js" defer></script><section class="paths" id="teams"><div class="introline"><div><small>Solutions</small><h2>What needs to be on your desk by tomorrow?</h2></div><p>Different teams need different outputs. Explore a hearing note, a closing checklist and a recommendation for the business.</p></div><div class="pressgrid"><a href="/dashboard/solutions.html#litigation"><div class="plate chron"><div><b>Notice of termination</b><i>02 Jun　 Letter dated</i><i>06 Jun　 Courier receipt</i><i>09 Jun　 Receipt claimed</i></div></div><small>Litigation</small><h3>Prepare a hearing note</h3><p>Distinguish the date on a notice from the day it was delivered. Give counsel the record behind each entry.</p><span>See the chronology   →</span></a><a href="/dashboard/solutions.html#corporate"><div class="plate rows"><div><b>Notice periods</b><i>Meridian <em>30 days</em></i><i>Akash <em><mark>60 days</mark></em></i><i>Veda <em>30 days</em></i></div></div><small>Corporate</small><h3>Review a deal before closing</h3><p>Spot the supplier whose exit terms could delay a transition. Check the exception against the signed agreement.</p><span>Compare the terms   →</span></a><a href="/dashboard/solutions.html#counsel"><div class="plate memo"><div><b>Renewal decision</b><i>Proposed term　 24 months</i><i>Team policy　　 12 months</i><i>Check the early exit cost.</i></div></div><small>In-house</small><h3>Give the business a decision</h3><p>Explain the trade-off between a longer commitment and a lower price. Put the question for procurement in plain language.</p><span>Read the business note   →</span></a></div></section><section class="deep evidence"><div><small>Research and results</small><h2>How much faster can legal work get?</h2><p>A first draft is only part of the job. A fair comparison includes opening the source, correcting mistakes and getting sign-off.</p><p>We haven’t measured time savings for Placedon customers yet. Here’s what we can measure today and what independent researchers found.</p><a href="/dashboard/guide-services.html">Design a pilot with your team →</a></div><div>
 <article><strong>97.4%</strong><p>Placedon returned the intended Companies Act section first for 452 of 464 exact headings. All 464 appeared in the first five. This tests lookup, not the accuracy of legal advice.<br><a href="/dashboard/search-test.txt">Read the test record →</a></p></article>
 <article><strong>12–32%</strong><p>Less time spent across four tasks in a US study of law students using GPT-4. Quality gains varied. These are study results for another tool.<br><a href="https://scholarship.law.umn.edu/minnlrev/vol109/iss1/3/">Read the trial</a> · <a href="https://journals.sagepub.com/doi/10.1177/2755323X261427048">See the range</a></p></article>
-<article><strong>85.45%</strong><p>Of respondents who didn’t use AI in a 2025 Indian legal survey, this share saw legal research as a relevant use. The wider survey included 227 people, including students.<br><a href="https://www.manupatracademy.com/assets/pdf/Survey-Report-on-Adoption-of-AI-in-the-Indian-Legal-Landscape.pdf#page=20">Read the Indian survey →</a></p></article></div></section><section class="field field-grid field-sage payment-review" id="estimate" aria-labelledby="payment-title">
-  <div>
-    <small>Contract review</small>
-    <h2 id="payment-title">Both drafts say 30 days. Why is payment later?</h2>
-    <p>Your client issues a ₹10 lakh invoice on 1 June. The buyer accepts it on 15 June. A small edit to the payment clause moves the start of the clock by two weeks.</p>
-    <p>Under the first draft, the invoice starts the 30 days. Under the second, the buyer does. Before agreeing, ask how long the buyer has to accept or dispute an invoice.</p>
-    <a href="/waitlist?intent=pilot">Try a contract review with your team <span aria-hidden="true">→</span></a>
-  </div>
-  <div class="field-photo">
-    <article class="field-output">
-      <small>Sample supply agreement · Payment terms</small>
-      <h3>When do the 30 days start?</h3>
-      <p><strong>First draft</strong><br>30 calendar days after <mark>the invoice date</mark>.</p><p><strong>Buyer’s edit</strong><br>30 calendar days after <mark>the buyer accepts the invoice</mark>.</p>
-      <dl>
-        <div><dt>Original due date</dt><dd>1 July</dd></div>
-        <div><dt>Revised due date</dt><dd>15 July</dd></div>
-      </dl>
-      <details>
-        <summary>Why the 14-day delay matters</summary>
-        <p>In this example, the buyer took 14 days to accept the invoice. If acceptance takes longer next time, payment could slip further. Check whether another clause sets a deadline for the buyer to respond.</p>
-        <p>If the buyer pays on the due date, your client waits another two weeks for ₹10 lakh. Ask finance whether that affects payroll or supplier payments.</p><p><strong>Ask the buyer</strong><br>Can we keep the invoice date as the starting point and agree how quickly you’ll flag any disputed charges?</p>
-      </details>
-    </article>
-  </div>
-</section><section class="field" id="latest"><small>Latest from Placedon</small><h2>From the Briefing Room</h2><div class="field-cards"><article><h3>What our search test missed</h3><p>Twelve exact headings led to a different section first. See what we counted and what a pilot with real questions still needs to test.</p><a href="/dashboard/technology.html#search-test">See the results →</a></article><article><h3>Which draft did they approve?</h3><p>An email says “agreed”. An hour later the supplier changes the attachment. Follow the thread before recording approval.</p><a href="/dashboard/blog-email.html">Read the email guide →</a></article><article><h3>Who promised to send the file?</h3><p>A meeting can end with a proposal, a commitment or a request for instructions. Keep those apart when writing the follow-up.</p><a href="/dashboard/blog-meeting.html">Read the meeting guide →</a></article></div></section>
+<article><strong>85.45%</strong><p>Of respondents who didn’t use AI in a 2025 Indian legal survey, this share saw legal research as a relevant use. The wider survey included 227 people, including students.<br><a href="https://www.manupatracademy.com/assets/pdf/Survey-Report-on-Adoption-of-AI-in-the-Indian-Legal-Landscape.pdf#page=20">Read the Indian survey →</a></p></article></div></section><section class="field" id="latest"><small>Latest from Placedon</small><h2>From the Briefing Room</h2><div class="field-cards"><article><h3>What our search test missed</h3><p>Twelve exact headings led to a different section first. See what we counted and what a pilot with real questions still needs to test.</p><a href="/dashboard/technology.html#search-test">See the results →</a></article><article><h3>Which draft did they approve?</h3><p>An email says “agreed”. An hour later the supplier changes the attachment. Follow the thread before recording approval.</p><a href="/dashboard/blog-email.html">Read the email guide →</a></article><article><h3>Who promised to send the file?</h3><p>A meeting can end with a proposal, a commitment or a request for instructions. Keep those apart when writing the follow-up.</p><a href="/dashboard/blog-meeting.html">Read the meeting guide →</a></article></div></section>
 <section class="reading" id="pilot"><h2>Resources &amp; support</h2><div class="support-list">
 <details id="pilot-check"><summary>How do I try Placedon safely?</summary><p>Start with a practice file. Check for names, comments and hidden metadata before inviting a colleague.</p><a aria-label="Read More about How do I try Placedon safely?" class="read-link" href="/dashboard/guide-pilot-check.html">Read More<span aria-hidden="true">→</span></a></details>
 <details id="coverage"><summary>What can I search?</summary><p>The public examples use a fixed set of materials. For a firm pilot, ask which collections are available and how recently each was updated.</p><a aria-label="Read More about What can I search?" class="read-link" href="/dashboard/guide-coverage.html">Read More<span aria-hidden="true">→</span></a></details>

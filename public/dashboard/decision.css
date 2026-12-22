@@ -149,3 +149,6 @@
   @keyframes case-grow {from{transform:scaleX(0)}}
   @keyframes case-voice {50%{transform:scaleY(.22)}}
 }
+.draft-note .handoff {margin:0 0 18px;line-height:1.5}
+.handoff summary {cursor:pointer;font-weight:500}
+.handoff p {font-size:15px}

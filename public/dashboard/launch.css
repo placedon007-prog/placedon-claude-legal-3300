@@ -1,5 +1,5 @@
 .launch .display{position:relative;isolation:isolate;overflow:hidden;min-height:clamp(390px,35vw,680px);border-radius:10px;background:linear-gradient(115deg,#cbd5d2a8,#f7ede692),url(document-review.jpg) center/cover;color:#172822}
-.display.word,.display.agents{background:linear-gradient(125deg,#54483445,#ffcc9340),url(court.png) center/cover}
+.display.word,.display.agents{background:linear-gradient(125deg,#54483445,#ffcc9340),url(court.webp) center/cover}
 .display.google,.display.sources{background:linear-gradient(130deg,#16383668,#b5c0b959),url(library.jpg) center/cover}
 .display.outlook,.display.email,.display.whatsapp{background:radial-gradient(ellipse at bottom left,#89a8d6,#c8d7f0 47%,#e7ebf0)}
 .display.meetings{background:linear-gradient(125deg,#26423444,#9ab5d244),url(writing.jpg) center/cover}
