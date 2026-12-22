@@ -1,41 +1,49 @@
-/* Request page layout — form + guidance aside. Scoped to .waitlist-*. */
-
-.waitlist-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  gap: 56px;
-  align-items: start;
-  padding-bottom: 100px;
+.console.auth.pilot-access {padding:clamp(12px,2vw,32px)}
+.pilot-access .auth-panel {width:min(100%,556px);padding:clamp(22px,3vw,38px) clamp(20px,4vw,44px)}
+.pilot-top {display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.pilot-top .auth-home {margin:0}
+.pilot-top>a:last-child,.pilot-access .form-smallprint a,.pilot-switch button {
+  color:var(--c-fg);font-size:14px;text-decoration:underline;text-underline-offset:3px;
 }
-
-.waitlist-aside {
-  position: sticky;
-  top: 120px;
-  align-self: start;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  border-left: 1px solid var(--line);
-  padding-left: 20px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.6;
+.pilot-access .request-form {padding:0;border:none}
+.pilot-intro {margin:8px 0 20px;color:var(--c-fg-2);font-size:15px;line-height:1.45}
+.pilot-access fieldset {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;min-width:0}
+.pilot-access .field,.pilot-access .checkbox-row {min-width:0;grid-column:1/-1;margin:0}
+.pilot-access .field:is([data-field=name],[data-field=organisation]) {grid-column:auto}
+.pilot-access .field label {font-size:14px;line-height:20px;font-weight:500;margin:0 0 5px;gap:4px}
+.pilot-access .field label span {font-size:12px;font-weight:400;color:var(--c-fg-3)}
+.pilot-access .field :is(input,textarea,select) {
+  box-sizing:border-box;min-width:0;width:100%;font:inherit;font-size:16px;line-height:1.35;
+  color:var(--c-fg);background:var(--c-ground);min-height:44px;padding:10px 12px;
+  border:1px solid var(--c-line-control);border-radius:8px;
 }
-.waitlist-aside-note {
-  color: var(--muted-2);
-  font-size: 13px;
+.pilot-access .field :is(input,textarea)::placeholder {font-style:normal;opacity:1;color:var(--c-fg-3)}
+.pilot-access .field select {height:44px}
+.pilot-access .field textarea {min-height:72px}
+.pilot-access .field [aria-invalid=true] {outline:2px solid var(--c-fg)}
+.pilot-access .field:not([data-field=workflow]) .field-help {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.pilot-access .field-help,.pilot-access .checkbox-row,.pilot-access .form-smallprint {
+  color:var(--c-fg-2);font-size:13px;line-height:1.4;
 }
-
-@media (max-width: 900px) {
-  .waitlist-layout {
-    grid-template-columns: 1fr;
-    gap: 32px;
-  }
-  .waitlist-aside {
-    position: static;
-    border-left: 0;
-    border-top: 1px solid var(--line);
-    padding-left: 0;
-    padding-top: 20px;
-  }
+.pilot-access .checkbox-row {gap:10px}
+.pilot-access .checkbox-row input {width:17px;height:17px;margin:1px 0 0;accent-color:var(--c-fg)}
+.pilot-access .auth-submit {margin-top:20px}
+.pilot-switch,.pilot-access .form-smallprint {text-align:center;margin:12px 0 0}
+.pilot-switch {font-size:14px}
+.pilot-switch button {background:none;border:none;cursor:pointer;padding:4px 0}
+.pilot-access .form-smallprint {border-top:1px solid var(--c-line-2);padding-top:12px}
+.pilot-access .form-smallprint a {display:inline-block;margin-top:5px}
+@media(max-width:530px){
+  .pilot-access fieldset {grid-template-columns:minmax(0,1fr)}
+  .pilot-access .auth-title {font-size:32px}
+}
+.pilot-access .request-form .field label {display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pilot-access .request-form .checkbox-row label {margin:0;padding:0;font-size:13px;line-height:1.4}
+.pilot-access .request-form .form-smallprint {margin-bottom:0}
+.pilot-access .request-form .field-help {margin-bottom:0}
+@media(min-width:531px) and (max-height:940px) {
+  .console.auth.pilot-access {padding:16px}
+  .pilot-access .auth-panel {padding-block:26px}
+  .pilot-top {margin-bottom:18px}
+  .pilot-access fieldset {row-gap:12px}
 }

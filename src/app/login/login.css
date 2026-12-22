@@ -1,74 +1,43 @@
-/* /login — the console's front door, in the console's design system (AGENTS.md "/app
-   console"): black and white, IBM Plex Sans with Plex Mono only for identifiers, tokens from
-   app.css, no colour, no left-border accent, no all-caps tracked labels, motion ≤160ms.
-   The whole page is `.console`, so every value below is a token. */
-
-.auth {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  min-height: 100dvh;
-  background: var(--c-ground);
+.console.auth {
+  display:grid;
+  place-items:center;
+  min-height:100svh;
+  padding:clamp(16px,4vw,56px);
+  background:linear-gradient(color-mix(in srgb,var(--c-fg) 26%,transparent),transparent),url(/media/placedon-court.png) center/cover;
 }
-@media (min-width: 960px) {
-  .auth { grid-template-columns: minmax(380px, 0.9fr) minmax(0, 1.1fr); }
+.auth .auth-panel {
+  box-sizing:border-box;
+  width:min(100%, 470px);
+  background:color-mix(in srgb,var(--c-ground) 93%,transparent);
+  backdrop-filter:blur(22px);
+  border:1px solid var(--c-ground);
+  border-radius:24px;
+  padding:clamp(22px,5vw,46px);
+  box-shadow:0 18px 64px color-mix(in srgb,var(--c-fg) 18%,transparent);
 }
-
-/* ---- statement panel: the console inverted ---------------------------------------- */
-.auth-brand {
-  --brand-ink: var(--c-fg);
-  --brand-paper: var(--c-ground);
-  --brand-dim: color-mix(in srgb, var(--brand-paper) 74%, var(--brand-ink));
-  --brand-rule: color-mix(in srgb, var(--brand-paper) 16%, var(--brand-ink));
-  display: none;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 3rem;
-  padding: clamp(2rem, 4vw, 3.5rem);
-  background: var(--brand-ink);
-  color: var(--brand-paper);
+.auth .auth-home {
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  color:var(--c-fg);
+  font:400 29px/1 Georgia,serif;
+  letter-spacing:-.04em;
+  text-decoration:none;
+  margin-bottom:32px;
 }
-@media (min-width: 960px) { .auth-brand { display: flex; } }
-
-.auth-brand-top { display: flex; align-items: center; gap: 0.7rem; }
-/* The mark draws its tile in currentColor and its planes in --c-ground: paper tile, ink planes. */
-.auth-mark { width: 32px; height: 32px; flex: none; color: var(--brand-paper); --c-ground: var(--brand-ink); }
-.auth-wordmark { font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; }
-
-.auth-claim { max-width: 30rem; }
-.auth-headline {
-  margin: 0 0 2.25rem;
-  font-size: clamp(2.25rem, 3.6vw, 3rem);
-  font-weight: 500;
-  line-height: 1.08;
-  letter-spacing: -0.03em;
-}
-.auth-proofs { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
-.auth-proofs li {
-  display: grid;
-  grid-template-columns: 5.25rem 1fr;
-  gap: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--brand-rule);
-  font-size: var(--text-body);
-  line-height: 1.6;
-  color: var(--brand-dim);
-}
-.auth-proof-key { color: var(--brand-paper); font-weight: 600; }
-.auth-foot { margin: 0; font-size: var(--text-caption); line-height: 1.5; color: var(--brand-dim); }
-
-/* ---- form panel ------------------------------------------------------------------- */
-.auth-panel {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 2.5rem 16px 1.5rem;
-}
-.auth-card { width: 100%; max-width: 24rem; margin: auto 0; }
-.auth-card-mark { margin-bottom: 1.75rem; }
-.auth-mark-sm { width: 36px; height: 36px; color: var(--c-fg); }
-@media (min-width: 960px) { .auth-card-mark { display: none; } }
-
-.auth-title { margin: 0 0 0.4rem; font-size: var(--text-display); font-weight: 600; line-height: 1.2; letter-spacing: -0.02em; }
+.auth-mark {width:28px;height:28px}
+.auth .auth-title {font:500 38px/1.12 "Helvetica Neue",Arial,sans-serif;margin:0 0 10px;letter-spacing:-.035em}
+.auth .auth-help,.auth .auth-legal {margin-top:20px;text-align:center}
+.auth .auth-label-row {gap:4px 10px}
+.auth .auth-field label {display:block}
+.auth .auth-form input {min-height:48px}
+.auth .auth-form .auth-password input {padding-right:5rem}
+.auth .auth-submit {min-height:48px;border-radius:24px}
+.auth .auth-reveal {height:100%}
+.auth .auth-alt summary {justify-content:center}
+.auth .auth-alt summary::before {text-align:left}
+.auth .auth-legal a {color:var(--c-fg-2)}
+.auth .auth-legal {border-top:1px solid var(--c-line-2);padding-top:18px;align-items:center}
 .auth-lede { margin: 0 0 1.75rem; color: var(--c-fg-2); font-size: var(--text-body); line-height: 1.6; }
 
 .auth-form { display: grid; gap: 1.1rem; }

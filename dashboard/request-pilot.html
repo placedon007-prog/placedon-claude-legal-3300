@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Request a pilot · Placedon</title>
+  <link rel="stylesheet" href="access.css">
+  <link rel="stylesheet" href="pilot.css">
+  <script defer src="pilot.js"></script>
+</head>
+<body class="pilot">
+<main>
+  <section>
+    <div class="pilot-top">
+      <a class="brand" href="index.html" aria-label="Placedon home"><svg width="28" height="28" viewBox="0 0 1024 1024" aria-hidden="true"><rect width="1024" height="1024" rx="200" fill="currentColor"/><path fill="white" d="M182 147H848L757 405H624V309Q624 287 602 287H428Q406 287 406 309V405H274Z M274 487H406V630L515 561L624 630V487H757L848 747H406V897L182 747Z"/></svg>Placedon</a>
+      <a href="login.html">Sign in</a>
+    </div>
+    <form id="request" hidden>
+      <h1 tabindex="-1">Request a pilot</h1>
+      <p>Tell us about one task your team would like to try.</p>
+      <div class="pair">
+        <label>Your name <span>(optional)</span><input id="person" autocomplete="name" maxlength="100"></label>
+        <label>Organisation <span>(optional)</span><input id="firm" autocomplete="organization" maxlength="160"></label>
+      </div>
+      <label>Email for replies<input id="email" type="email" required autocomplete="email" maxlength="254" placeholder="you@firm.in"></label>
+      <label>What would you like to try?
+        <select id="task" required>
+          <option value="">Choose a task</option>
+          <option>Research Indian law</option>
+          <option>Review company records</option>
+          <option>Compare contracts</option>
+          <option>Prepare for a hearing</option>
+          <option>Draft a client update</option>
+          <option>Another task</option>
+        </select>
+      </label>
+      <label for="brief">What would a useful result look like?</label>
+      <textarea id="brief" required maxlength="1200" rows="2" aria-describedby="privacy" placeholder="Describe one task and what you’d like to check."></textarea>
+      <div class="tools"><button id="example" type="button" aria-expanded="false" aria-controls="idea">Show an example</button><span id="count">0 / 1,200</span></div>
+      <p id="idea" hidden></p>
+      <p id="privacy">Leave out client names, case numbers and confidential details.</p>
+      <label class="consent"><input id="permission" type="checkbox" required><span>I agree that Placedon may use these details to assess and respond to my enquiry. <a href="https://placedon.com/privacy" target="_blank" rel="noopener">Privacy policy</a></span></label>
+      <button class="continue" type="submit">Review request <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button>
+      <p class="hint">You’ll review the request before sending it from your email app.</p>
+    </form>
+    <div id="review" hidden>
+      <h1 tabindex="-1">Review your request</h1>
+      <p>Check your details, then send the draft to <b>contact@placedon.com</b> from your email app.</p>
+      <div id="message"></div>
+      <button type="button" id="edit">Edit details</button>
+      <button type="button" class="continue" id="compose">Open email draft <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"/></svg></button>
+      <p class="hint">Nothing has been sent yet. If your email app doesn’t open, copy the request into a new email.</p>
+      <button type="button" id="copy">Copy request</button> <span role="status"></span>
+    </div>
+    <footer><a href="guide-pilot-check.html">Pilot guide</a><a class="alternative" href="https://placedon.com/waitlist?intent=pilot">Use the online form instead</a></footer>
+  </section>
+</main>
+</body>
+</html>

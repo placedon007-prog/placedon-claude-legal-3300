@@ -1,0 +1,51 @@
+.case-study,.why{display:grid;grid-template-columns:minmax(0,38fr) minmax(0,56fr);gap:6%;align-items:center}
+.case-study h2,.why h2{font-size:clamp(36px,3.8vw,70px);line-height:1.06;letter-spacing:-.048em;text-wrap:balance}
+.case-study>div>a,.skip-tools{display:inline-block;color:#175442;padding:10px 0;font-weight:500}
+.case-study>div>p,.why article p{font-size:clamp(17px,1.24vw,21px);line-height:1.6;text-wrap:pretty}
+.case-scene{display:grid;place-items:center;isolation:isolate;background:#505e56 var(--frame) center/cover;padding:clamp(34px,5vw,104px) 8%;min-height:clamp(465px,39vw,780px);border-radius:12px}
+.case-scene.light{--frame:url(chamber-light.png)}
+.case-scene.study{--frame:url(library.jpg)}
+.case-scene.quiet{--frame:url(writing.jpg)}
+.case-scene.suits{--frame:url(document-review.jpg)}
+.case-glass{width:min(100%,580px);padding:clamp(20px,2.2vw,40px);border-radius:19px;background:linear-gradient(135deg,#fffffff5,#f7f8efda);border:1px solid #fffe;box-shadow:0 25px 55px #10201b55,inset 0 2px 3px #fff9;-webkit-backdrop-filter:blur(23px);backdrop-filter:blur(23px);color:#152921}
+.case-top{display:flex;align-items:center;gap:6px;font:21px Georgia,serif;border-bottom:1px solid #18383230;padding-bottom:16px}
+.case-top img{filter:brightness(.13);width:21px;height:auto;aspect-ratio:auto;border-radius:0}
+.case-top span{font:13px/1.25 Arial,sans-serif;margin-left:auto;color:#465850;text-align:right}
+.case-q{font-size:clamp(23px,1.9vw,36px);letter-spacing:-.035em;line-height:1.16;margin-top:1em}
+.case-glass p{font:normal clamp(16px,1.12vw,21px)/1.5 "Helvetica Neue",Arial,sans-serif;color:#273a33;margin:14px 0 21px}
+.case-row{display:grid;grid-template-columns:30% 1fr;gap:10px;padding:12px 0;border-top:1px solid #1434282e;line-height:1.45;font-size:clamp(15px,1.03vw,20px)}
+.case-row b{font-weight:500;color:#245442}
+.case-row:last-child{padding-bottom:0}
+.citation{border:0;margin-bottom:15px;background:#ffffffae;border-radius:9px}
+.citation summary{padding:13px 14px;font-size:16px;color:#164f40;align-items:center}
+.citation blockquote{font:18px/1.45 Georgia,serif;margin:0;padding:0 14px 16px}
+.why{align-items:start;background:#f1f3ec}
+.why article{border-top:1px solid #18342b38;padding:23px 0}
+.why h3{margin:0;font-size:clamp(22px,1.85vw,36px);line-height:1.2;letter-spacing:-.025em}
+.why article p{margin:12px 0 0;max-width:62ch}
+#independent-study .study{--frame:url(chambers.webp)}
+#product.case-study{padding-top:clamp(48px,6vw,95px)}
+.inner .stories .story h3{font-weight:400}
+.skip-tools{margin-bottom:12px}
+@supports(animation-timeline:view()){
+ @media(prefers-reduced-motion:no-preference){
+ .case-glass,.why article,.launch .feature-lead .frost{animation:arrive linear both;animation-timeline:view();animation-range:entry 0% entry 80%}
+ .case-row{animation:enter-row linear both;animation-timeline:view();animation-range:entry 0% entry 100%}
+ @keyframes arrive{from{opacity:.65;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
+ @keyframes enter-row{from{transform:translateX(-8px)}to{transform:none}}
+ }}
+@media(max-width:960px){
+ .case-study,.why,#teams.spread{grid-template-columns:minmax(0,1fr);gap:32px}
+ .case-scene{min-height:420px}
+ .case-study h2,.why h2{max-width:22ch}
+}
+@media(max-width:550px){
+ .case-scene{padding:32px 12px;min-height:0}
+ .case-glass{padding:18px 15px;border-radius:13px}
+ .case-top{font-size:18px}
+ .case-top span{font-size:12px}
+ .case-row{grid-template-columns:1fr;gap:4px}
+ .case-row b{font-weight:600}
+ .case-top img{width:17px}
+ .why article{padding:18px 0}
+}

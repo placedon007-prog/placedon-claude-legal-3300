@@ -1,0 +1,84 @@
+nav{position:relative;z-index:2}
+.brief{border:0}
+.brief summary{font:inherit;letter-spacing:normal;padding:10px 0;list-style:none}
+.brief summary::marker{content:""}
+.brief[open] summary{box-shadow:0 1px currentColor}
+nav:has(.brief[open]),.panel{background:#fff;color:#191d1c}
+nav:has(.brief[open]) .brand img{filter:brightness(.12)}
+nav:has(.brief[open]) .actions .btn{background:#142925;color:#fff;transition:none}
+.panel{
+  position:absolute;inset:100% 0 auto;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  border-top:1px solid #e4e5e3;box-shadow:0 12px 26px #0d171612;
+  max-height:calc(100dvh - 102px);overflow:auto;overscroll-behavior:contain;
+  font-family:system-ui,sans-serif;
+}
+.panel>*{padding:clamp(26px,2.6vw,50px) 3vw}
+.panel>div:first-child{padding-left:4.5vw}
+.panel>div+div{border-left:1px solid #e4e5e3}
+.panel a{display:block;font-weight:550;line-height:1.4;font-size:clamp(16px,1.12vw,20px);letter-spacing:-.015em}
+.panel a+a{margin-top:clamp(22px,2vw,36px)}
+.panel span{display:block;color:#585e5c;font-size:clamp(14px,1vw,17px);font-weight:400;letter-spacing:0;line-height:1.5;margin-top:4px}
+.panel a:hover{text-decoration:none;color:#205f50}
+.panel a:hover span{color:#353e3b}
+.panel a:focus-visible{outline-offset:4px}
+.panel .feature{padding:2.6vw;background:#f5f6f4;outline-offset:-4px}
+.feature>span:first-child{margin:0 0 14px;font-weight:500}
+.guide-photo{display:block;width:100%;aspect-ratio:2.45;object-fit:cover;object-position:center 54%;border-radius:5px;margin-bottom:16px}
+@media(prefers-reduced-motion:no-preference){
+  .reading a:is(:hover,:focus-visible) .outbound{transform:translateX(3px)}
+}
+@media(max-width:950px){
+  .panel{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .panel .feature{grid-column:1/-1;padding:24px 4.5vw;display:block}
+  .guide-photo{float:right;width:38%;margin:0 0 0 20px;aspect-ratio:2}
+  .feature>span:first-child{margin-bottom:8px}
+}
+@media(max-width:750px){
+  .links{gap:0;font-size:clamp(12px,3.3vw,14px)}
+  .panel{max-height:calc(100dvh - 136px);grid-template-columns:100%}
+  .panel>div,.panel>div:first-child,.panel .feature{padding:22px 6%}
+  .panel>div+div{border:0;padding-top:0}
+  .panel a+a{margin-top:18px}
+  .panel>div a{padding:0}
+  .guide-photo{float:none;width:100%;margin:0 0 14px}
+}
+.reading .outbound{height:auto}
+.reading details{scroll-margin-top:30px}
+.reading details p{max-width:72ch}
+.reading details a{display:inline-block;padding:10px 0;margin-right:24px;text-decoration:underline;border:0}
+header:has(.brief[open]) .hero{visibility:hidden}
+.preview-sheet,.checklist{
+  margin:14px 0 18px;padding:18px 8%;border:1px solid #dce3dd;border-radius:5px;
+  background:white;font-size:15px;line-height:2.3;font-weight:400
+}
+.preview-sheet div{display:flex;justify-content:space-between;border-bottom:1px solid #ebece9}
+.preview-sheet div:first-child{font-weight:600}
+.preview-sheet span{margin:0;line-height:inherit;color:inherit;font-size:inherit}
+.checklist{background:#163731;color:#fff}
+.checklist::before{content:"";display:block;width:32px;height:2px;background:#b6d7c8;margin-bottom:8px}
+.chapter,#teams details{scroll-margin-top:32px}
+@media(min-width:951px) and (max-width:1110px){
+  nav{padding-inline:2.5%}
+  .links,.actions{gap:16px;font-size:14px}
+}
+@media(max-width:680px){
+  .toggle{order:3;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;padding:10px 0}
+  .toggle:focus-visible{outline:2px solid currentColor}
+  .toggle[aria-expanded=false]+.links{display:none}
+  .toggle[aria-expanded=true]::after{content:"";display:block;border-bottom:1px solid currentColor}
+  nav:has(.toggle[aria-expanded=true]){background:white;color:#142925}
+  nav:has(.toggle[aria-expanded=true]) .brand img{filter:brightness(.12)}
+  .actions{margin-left:auto}
+  .links{order:4;display:block;position:absolute;top:100%;left:0;background:white;color:#142925;max-height:calc(100dvh - 86px);overflow:auto;overscroll-behavior:contain;box-shadow:0 16px 28px #14292522}
+  .brief summary{font-size:17px;padding:14px 5%;border-top:1px solid #e4e5e3}
+  .brief[open] summary{box-shadow:none;text-decoration:underline;text-underline-offset:6px}
+  .panel{position:static;max-height:none;overflow:visible;box-shadow:none;background:#fafbf9}
+  .panel>div,.panel .feature{padding:18px 8%}
+  .panel>div+div{padding-top:0}
+  .panel>div a{font-size:15px}
+  .panel a+a{margin-top:16px}
+  .panel span{font-size:14px}
+  .preview-sheet,.checklist{padding:14px 5%;font-size:14px}
+  header:has(.toggle[aria-expanded=true]) .hero{visibility:hidden}
+}

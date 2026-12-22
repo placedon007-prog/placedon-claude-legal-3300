@@ -191,27 +191,17 @@ export function RequestForm({
       onFocusCapture={markStart}
       aria-label={formContent.formLabel}
     >
-      <div className="intent-controls" aria-label="Request type">
-        {(["waitlist", "pilot"] as const).map((value) => (
-          <button
-            type="button"
-            key={value}
-            aria-pressed={intent === value}
-            onClick={() => changeIntent(value)}
-            disabled={pending}
-          >
-            {formContent.purposes[value].label}
-          </button>
-        ))}
-      </div>
-      <p className="small muted">{copy.description}</p>
+      <h1 className="auth-title">{copy.label}</h1>
+      <p className="pilot-intro">
+        {intent === "pilot" ? "Tell us about one task your team would like to try." : copy.description}
+      </p>
       <fieldset
         disabled={pending}
         style={{ border: 0, padding: 0, margin: 0 }}
       >
         <legend className="sr-only">Contact details and consent</legend>
         {(copy.fields as readonly FormFieldCopy[]).map((field) => (
-          <div className="field" key={field.name}>
+          <div className="field" data-field={field.name} key={field.name}>
             <label htmlFor={field.name}>
               {field.label}
               <span>{field.required ? "Required" : "Optional"}</span>
@@ -236,8 +226,8 @@ export function RequestForm({
                 name={field.name}
                 required={field.required}
                 maxLength={field.maxLength}
-                placeholder={field.example}
-                rows={4}
+                placeholder="For example, compare notice periods across three supplier agreements."
+                rows={2}
                 aria-describedby={`${field.name}-help`}
                 aria-invalid={invalid.includes(field.name)}
               />
@@ -255,7 +245,7 @@ export function RequestForm({
               />
             )}
             <p id={`${field.name}-help`} className="field-help">
-              {field.help}
+              {field.name === "workflow" ? "Leave out client names, case numbers and confidential details." : field.help}
             </p>
             {invalid.includes(field.name) && (
               <p className="field-error">Review this field and try again.</p>
@@ -298,14 +288,20 @@ export function RequestForm({
         </div>
       )}
       <button
-        className="button form-submit"
+        className="auth-submit"
         type="submit"
         disabled={pending}
       >
         {pending ? copy.pendingLabel : copy.submitLabel}
       </button>
+      <div className="pilot-switch">
+        {intent === "pilot" ? "Only looking for updates?" : "Have a task in mind?"}{" "}
+        <button type="button" disabled={pending} onClick={() => changeIntent(intent === "pilot" ? "waitlist" : "pilot")}>
+          {intent === "pilot" ? "Register interest" : "Request a pilot"}
+        </button>
+      </div>
       <p className="form-smallprint">
-        {formContent.submitNotice}
+        No payment required. A request doesn’t guarantee access.
         <br />
         <Link href="/privacy">Privacy policy</Link> ·{" "}
         <Link href="/terms">Terms</Link>
