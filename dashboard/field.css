@@ -8,7 +8,7 @@
 .field-cards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4%;margin-top:44px}
 .field-cards article {border-top:1px solid var(--line);padding:24px 0 0;display:flex;flex-direction:column;align-items:start}
 .field-cards article a {margin-top:auto}
-.field-cards b,.field-output b {font:400 clamp(36px,3.8vw,68px)/1.1 Georgia,serif;letter-spacing:-.04em;display:block;margin-bottom:16px;color:var(--leaf)}
+.field-cards b {font:400 clamp(36px,3.8vw,68px)/1.1 Georgia,serif;letter-spacing:-.04em;display:block;margin-bottom:16px;color:var(--leaf)}
 .field .field-row {border-top:1px solid var(--line);padding:20px 0}
 .field .field-row p {margin:10px 0 2px}
 .field details {border-top:1px solid var(--line);padding:0;margin:0}
@@ -21,11 +21,21 @@
 .field-sage {background:#eaf0ea}
 .field-photo {background:linear-gradient(#162d250a,#162d2530),url(writing.jpg) center/cover;border-radius:16px;padding:clamp(16px,3.2vw,60px);display:grid;align-items:center;min-height:365px}
 .field-output {background:#fffffff0;padding:clamp(20px,2.4vw,42px);border-radius:15px;backdrop-filter:blur(20px);box-shadow:0 12px 40px #0b221f29}
-.field-output output {display:block;color:#164134;font:400 clamp(36px,4.2vw,72px)/1.1 Georgia;letter-spacing:-.045em;margin:14px 0}
-.field-output label {display:flex;justify-content:space-between;align-items:center;gap:14px;font-size:16px;margin:10px 0}
-.field-output input {width:5em;font:inherit;border:1px solid #8c9f95;border-radius:7px;background:white;padding:9px;color:#142925}
-.field-output button {border:none;background:transparent;padding:10px 0;color:#154d3d;text-decoration:underline;text-underline-offset:4px;font:inherit;cursor:pointer}
-.field-output button:focus-visible,.field-output input:focus-visible {outline:2px solid #0f5540;outline-offset:3px}
+.payment-review {align-items:center}
+.payment-review small {display:block}
+.payment-review .field-photo {background-image:linear-gradient(#33200918,#33200938),url(chamber-light.png)}
+.payment-review .field-output {background:#fffdf5ed}
+.payment-review del {color:#813729;background:#f6ded8}
+.payment-review ins {color:#114935;background:#d5eddf;text-underline-offset:3px}
+.payment-review dl {display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+.payment-review dt {font-size:14px;color:#46564f}
+.payment-review dd {margin:5px 0 0;font:400 clamp(26px,2.4vw,40px)/1.15 Georgia,serif}
+.payment-review dd:last-child {letter-spacing:-.035em}
+.payment-review summary {border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 0 4px;color:var(--leaf);cursor:pointer;font-weight:500}
+.payment-review summary::-webkit-details-marker {display:none}
+.payment-review summary::after {content:"+";font-size:22px}
+.payment-review details[open] summary::after {content:"−"}
+.payment-review summary:focus-visible {outline:2px solid var(--leaf);outline-offset:4px}
 .field .fields-note {font-size:15px;line-height:1.5;max-width:76ch;margin:28px 0 0}
 .hero .hero-story {max-width:55ch;line-height:1.45}
 .hero .see-demo {display:inline-flex;align-items:center;margin-left:16px;min-height:48px;text-shadow:0 1px 8px #000;font-size:16px;gap:10px;font-weight:500}
@@ -45,5 +55,5 @@
 }
 @media(max-width:520px){
  .hero .see-demo {display:flex;justify-content:center;margin:8px 0 0}
- .field-output label {font-size:15px}
+
 }
