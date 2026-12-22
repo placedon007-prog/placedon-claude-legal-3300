@@ -156,3 +156,33 @@ if (workflow) {
   ];
   workflow.addEventListener('change', () => { plan.textContent = tasks[workflow.selectedIndex]; });
 }
+
+// Play once on entry, then let readers replay a single example.
+const caseCards = document.querySelectorAll('#work .matters a');
+if (caseCards.length && 'IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.intersectionRatio < 0.35) continue;
+      entry.target.classList.replace('case-waiting', 'case-playing');
+      observer.unobserve(entry.target);
+    }
+  }, { threshold: 0.35 });
+
+  for (const card of caseCards) {
+    const graphic = card.querySelector('.case-graphic');
+    if (!graphic) continue;
+    const photo = graphic.parentElement;
+    photo.classList.add('case-waiting');
+    observer.observe(photo);
+    const replay = () => {
+      if (!photo.classList.contains('case-playing')) return;
+      if (graphic.getAnimations({ subtree: true }).some(a => a.playState === 'running')) return;
+      photo.classList.remove('case-playing');
+      // Flush the removed animation styles before starting the sequence again.
+      graphic.getAnimations({ subtree: true });
+      photo.classList.add('case-playing');
+    };
+    card.addEventListener('pointerenter', replay);
+    card.addEventListener('focus', replay);
+  }
+}
