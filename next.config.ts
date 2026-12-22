@@ -1,6 +1,20 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async rewrites() {
+    return [{ source: "/", destination: "/dashboard/index.html" }];
+  },
+  async redirects() {
+    return [
+      { source: "/:folder(dashboard)?/login.html", destination: "/login", permanent: false },
+      { source: "/:folder(dashboard)?/request-pilot.html", destination: "/waitlist?intent=pilot", permanent: false },
+      ...["product", "security", "solutions", "integrations", "knowledge", "briefing-room", "company", "corporate-intelligence"].map(name => ({
+        source: "/" + name, destination: "/dashboard/" + name + ".html", permanent: false,
+      })),
+      { source: "/about", destination: "/dashboard/company.html", permanent: false },
+      { source: "/how-it-works", destination: "/dashboard/product.html", permanent: false },
+    ];
+  },
   // The local runbook opens 127.0.0.1 while Next dev starts on localhost.
   // Allow that loopback host to receive the dev assets needed for hydration.
   allowedDevOrigins: ["127.0.0.1"],

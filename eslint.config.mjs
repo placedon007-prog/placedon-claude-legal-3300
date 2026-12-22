@@ -12,8 +12,6 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // Precompiled standalone demo bundle, including vendored dependencies.
-    "dashboard/workspace.js",
   ]),
 ]);
 
