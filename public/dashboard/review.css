@@ -1,0 +1,68 @@
+
+.deep{padding:clamp(54px,6vw,105px) 7.5%;color:#152c26;background:#fafaf7;font:400 17px/1.55 "Helvetica Neue",Arial,sans-serif}
+.deep h2,.publicView .deep h2,.launch .deep h2{font:400 clamp(34px,3.6vw,62px)/1.08 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.048em;max-width:24ch;margin:0;text-wrap:balance}
+.deep small,.deep h3,.deep a,.deep p{font-family:"Helvetica Neue",Arial,sans-serif}
+.deep small{display:block;margin-bottom:18px;font-size:15px;font-weight:500}
+.deep p,.launch .deep p{font-size:clamp(16px,1.2vw,19px);line-height:1.52;color:#41544e;max-width:57ch;margin:15px 0}
+.deep a{color:#164c3b;font-size:16px;line-height:1.5;font-weight:500;text-underline-offset:4px}
+.deep a:hover{text-decoration:underline}
+.matters,.lessons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:46px 2.4vw;margin-top:38px}
+.matters a{display:flex;flex-direction:column;align-items:start}
+.deep .matters a:hover{text-decoration:none}
+.matters a:hover span{text-decoration:underline}
+.matters span{margin-top:auto}
+.matters img{width:100%;aspect-ratio:1.68;object-fit:cover;border-radius:10px;margin-bottom:22px}
+.deep h3,.publicView .deep h3{font:500 clamp(21px,1.8vw,30px)/1.2 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.035em;color:#132920;margin:0}
+.matters a p{font-weight:400}
+.lessons article,.evidence article{border-top:1px solid #c1ccc5;padding-top:22px}
+.evidence,.flow{display:grid;grid-template-columns:1fr 1fr;gap:6%}
+.evidence article{display:grid;grid-template-columns:1fr 1.25fr;gap:20px;padding-bottom:28px}
+.evidence article strong{font-size:clamp(40px,4vw,76px);line-height:1;letter-spacing:-.065em;font-weight:400}
+.evidence article p{margin:0;font-size:16px}
+.evidence article a{display:inline-block;margin-top:10px;font-size:14px}
+.flow{align-items:center;gap:7%;padding:46px 0;border-top:1px solid #c1ccc5}
+.flow:nth-child(even) .scene{order:2}
+.scene{display:grid;align-items:end;position:relative;min-height:clamp(370px,35vw,620px);padding:7%;border-radius:15px;overflow:hidden;isolation:isolate}
+.scene>img{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover}
+.scene>div{padding:8%;background:#ffffffe0;backdrop-filter:blur(22px);border:1px solid white;border-radius:18px;box-shadow:0 22px 55px #1114}
+.scene strong{font-weight:500;font-size:clamp(21px,2vw,32px);letter-spacing:-.035em;line-height:1.15;display:block}
+.badges{display:flex;gap:10px;margin-bottom:20px}
+.badges img,.illustration .badges img{display:block;width:48px;height:48px;object-fit:contain;filter:none;background:#ffffffea;padding:6px;border-radius:12px}
+.story .badges{position:absolute;left:4%;top:4%;z-index:2}
+@media(prefers-reduced-motion:no-preference){.scene>div,.matters img{transition:transform .32s ease}.scene:hover>div,.matters a:hover img{transform:translateY(-5px)}}
+@media(max-width:1050px){.evidence article{display:block}.evidence article p{margin-top:12px}.matters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.deep{padding:48px 6%}.lessons,.flow,.evidence{grid-template-columns:1fr;gap:26px}.flow:nth-child(even) .scene{order:0}.flow{padding:28px 0}.story .badges{position:static;margin-bottom:14px}.deep .scene{min-height:320px}}
+@media(max-width:580px){.matters{grid-template-columns:1fr;gap:32px}}
+.launch .desk-art.art-agents{--desk:url(photos/1504384308090-c894fdcc538d.jpg)}
+.launch .desk-art.art-documents{--desk:url(photos/1456324504439-367cee3b3c32.jpg)}
+.launch .desk-art.art-email{--desk:url(photos/1483058712412-4245e9b90334.jpg)}
+.launch .desk-art.art-google{--desk:url(photos/1517245386807-bb43f82c33c4.jpg)}
+.launch .desk-art.art-meetings{--desk:url(photos/1552664730-d307ca884978.jpg)}
+.launch .desk-art.art-outlook{--desk:url(photos/1494438639946-1ebd1d20bf85.jpg)}
+.launch .desk-art.art-sources{--desk:url(photos/1507842217343-583bb7270b66.jpg)}
+.launch .desk-art.art-whatsapp{--desk:url(photos/1519389950473-47ba0277781c.jpg)}
+.launch .desk-art.art-word{--desk:url(photos/1455390582262-044cdead277a.jpg)}
+.launch .showgrid .display.documents{background:url(photos/1454165804606-c3d57bc86b40.jpg) center/cover}
+.launch .showgrid .display.email{background:url(photos/1505330622279-bf7d7fc918f4.jpg) center/cover}
+.launch .showgrid .display.agents{background:url(photos/1542744173-8e7e53415bb0.jpg) center/cover}
+.launch .showgrid .display.sources{background:url(photos/1497633762265-9d179a990aa6.jpg) center/cover}
+.launch .showgrid .display.whatsapp{background:url(photos/1522202176988-66273c2fd55f.jpg) center/cover}
+.stories .story.word{--photo:url(photos/1497366754035-f200968a6e72.jpg)}
+.stories .story.outlook{--photo:url(photos/1497366858526-0766cadbe8fa.jpg)}
+.stories .story.google{--photo:url(photos/1520607162513-77705c0f0d4a.jpg)}
+.stories .story.meetings{--photo:url(photos/1557804506-669a67965ba0.jpg)}
+.plate.memo{--art:url(photos/1484480974693-6ca0a78fb36b.jpg)}
+.plate.journal{--art:url(photos/1512820790803-83ca734da794.jpg)}
+.plate.audio{--art:url(photos/1553877522-43269d4ea984.jpg)}
+.plate.studyart{--art:url(photos/1521587760476-6c12a4b040da.jpg)}
+.plate.permissions{--art:url(photos/1524758631624-e2822e304c36.jpg)}
+body .payment-review .field-photo{background-image:linear-gradient(90deg,#102a24bf,#102a2426),url(photos/1521791136064-7986c2920216.jpg)}
+body .invest .case-hero{background-image:linear-gradient(90deg,#102a24bf,#102a2426),url(photos/1523287562758-66c7fc58967f.jpg)}
+body .knowledge .kphoto{background-image:linear-gradient(90deg,#102a24bf,#102a2426),url(photos/1519682337058-a94d519337bc.jpg)}
+body .vista.dark{background-image:linear-gradient(90deg,#102a24bf,#102a2426),url(photos/1436450412740-6b988f486c6b.jpg)}
+body .assignment .plate.chron{--art:url(editorial/1522881193457-37ae97c905bf.jpg)}
+body .assignment .plate.rows{--art:url(editorial/1526948128573-703ee1aeb6fa.jpg)}
+body .assignment .plate.memo{--art:url(editorial/1528747045269-390fe33c19f2.jpg)}
+body .desk .folio{--photo:url(editorial/1532619675605-1ede6c2ed2b0.jpg)}
+body .desk .folio:has(#comparison:not([hidden])){--photo:url(photos/terms.jpg)}
+body .desk .folio:has(#drafting:not([hidden])){--photo:url(chambers.webp)}

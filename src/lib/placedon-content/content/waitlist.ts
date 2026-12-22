@@ -112,7 +112,7 @@ const contactFields = [
     required: false,
     help: "Optional. Select the role most relevant to this request.",
     options: [
-      { value: "", label: "Select a role (optional)" },
+      { value: "", label: "Select a role" },
       { value: "advocate", label: "Advocate" },
       { value: "corporate-lawyer", label: "Corporate lawyer" },
       { value: "in-house-counsel", label: "In-house counsel" },
