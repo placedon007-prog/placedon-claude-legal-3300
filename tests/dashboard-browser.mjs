@@ -34,6 +34,11 @@ try {
     await page.click("summary:has-text('Prepare a client note')");
     assert.match(await page.inputValue("#client-note"), /15 July/);
     await page.fill("#client-note","Custom note for June 15");
+    await page.selectOption("#language","hi");
+    assert.match(await page.inputValue("#client-note"), /15 जुलाई/);
+    await page.fill("#client-note","ग्राहक");
+    await page.selectOption("#language","en");
+    assert.equal(await page.inputValue("#client-note"),"Custom note for June 15");
     await page.selectOption("#accepted", "");
     assert.equal(await page.innerText("#new-date"), "Unknown");
     assert.match(await page.inputValue("#client-note"), /acceptance record/);
@@ -92,6 +97,24 @@ try {
       assert.equal(response.headers()["x-content-type-options"],"nosniff");
       await fits();
     }
+    await page.goto(origin + "/dashboard/product.html#comparison");
+    await page.selectOption("#term","60");
+    assert.equal(await page.locator("#comparison tr.flag").count(),2);
+    await fits();
+    await page.click('#comparison a[href="#drafting"]');
+    await page.selectOption("#supplier","Akash");
+    assert.match(await page.inputValue("#letter"), /Akash 60 days/);
+    assert.match(await page.innerText("#difference"), /matches/);
+    await page.fill("#letter","Edited letter");
+    await page.selectOption("#supplier","Veda");
+    assert.match(await page.innerText("#difference"), /30 days shorter/);
+    assert.match(await page.textContent("#drafting blockquote"), /Veda · Clause 4/);
+    await page.selectOption("#supplier","Akash");
+    assert.equal(await page.inputValue("#letter"),"Edited letter");
+    const download = page.waitForEvent("download");
+    await page.click("#save");
+    assert.equal((await download).suggestedFilename(),"Akash-sample-email.txt");
+    await fits();
     assert.deepEqual(errors,[]);
     console.log(width, "passed");
     await page.close();

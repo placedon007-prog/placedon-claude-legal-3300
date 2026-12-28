@@ -4,6 +4,9 @@
   get("timing").hidden = false;
   const note = get("client-note");
   const status = get("note-status");
+  const language = get("language");
+  get("language-choice").hidden = false;
+  language.addEventListener("change", compare);
   const drafts = new Map();
   let selected;
   let sample;
@@ -41,7 +44,7 @@
       : day === 1
         ? "Both drafts give the same date because the buyer accepted on the invoice date."
         : "With acceptance on " + day + " June, the supplier waits " + (day - 1) + " extra days for ₹10 lakh.";
-    selected = acceptance.value;
+    selected = language.value + ":" + acceptance.value;
     const days = day - 1;
     get("impact").textContent = !day ? "Due date unresolved" : days ? days + " extra days" : "No delay";
     const scale = document.querySelector(".delay-scale");
@@ -52,6 +55,14 @@
       : "The original ₹10 lakh invoice falls due on 1 July. With acceptance on " + day + " June, the revised draft makes payment due on " + day + " July. " +
         (days ? "That gives the buyer " + days + " more days to pay." : "There is no change on this invoice.")) +
       " For future invoices, can we agree a deadline for the buyer to accept or raise a dispute?";
+    note.lang = language.value;
+    if (language.value === "hi") {
+      sample = "पहले मसौदे के अनुसार ₹10 लाख का भुगतान 1 जुलाई को होना है। " +
+        (!day ? "नए मसौदे के अनुसार तारीख तय करने के लिए खरीदार से पूछें कि उसने बिल कब स्वीकार किया।"
+          : "खरीदार ने बिल " + day + " जून को स्वीकार किया। नए मसौदे के अनुसार भुगतान " + day + " जुलाई को होना है। " +
+            (days ? "इससे खरीदार को भुगतान के लिए " + days + " दिन और मिलते हैं।" : "इस बिल की भुगतान तारीख वही रहेगी।")) +
+        " क्या हम आगे के लिए बिल स्वीकार करने या आपत्ति उठाने की समय सीमा तय कर सकते हैं?";
+    }
     note.value = drafts.get(selected) ?? sample;
     status.textContent = drafts.has(selected) ? "Your edits for this scenario are restored." : "";
     get("basis").textContent = day

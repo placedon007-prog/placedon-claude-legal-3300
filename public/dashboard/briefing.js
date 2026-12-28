@@ -89,6 +89,8 @@ if (steps) {
       else link.removeAttribute('aria-current');
     }
     for (const panel of panels) panel.hidden = '#' + panel.id !== selected.hash;
+    document.querySelector('#tour-progress').textContent =
+      'Step ' + (Array.from(panels).findIndex(panel => !panel.hidden) + 1) + ' of ' + panels.length;
     if (selected.hash === location.hash) {
       const destination = matchMedia('(max-width:850px)').matches ? document.querySelector('.folio') : steps.closest('section');
       destination.scrollIntoView({block:'nearest',behavior:'instant'});
@@ -107,11 +109,33 @@ if (steps) {
     'Akash · Clause 7 — “Either party must give sixty days’ written notice of termination.”',
     'Veda · Clause 4 — “Either party may end this agreement on thirty days’ notice in writing.”'
   ];
+  const supplier = document.querySelector('#supplier');
+  const rows = [...document.querySelectorAll('#comparison tbody tr')];
+  const letter = document.querySelector('#letter');
+  const save = document.querySelector('#save');
+  const drafts = new Map();
+  document.querySelector('#supplier-choice').hidden = false;
+  function updateLetter() {
+    const name = supplier.value;
+    const index = supplier.selectedIndex;
+    const period = rows[index].cells[1].textContent;
+    const delta = parseInt(period, 10) - Number(term.value);
+    document.querySelector('#difference').textContent = name + ' requires ' + period + ' in writing. ' +
+      (delta ? 'That’s ' + Math.abs(delta) + ' days ' + (delta > 0 ? 'longer' : 'shorter') + ' than your ' + term.value + '-day comparison period.' : 'This matches your comparison period.');
+    document.querySelector('#drafting blockquote').textContent = clauses[index];
+    letter.value = drafts.get(name) ?? `Dear Kavya,
+
+The sample clause requires us to give ${name} ${period}’ written notice. Could you send us the signed agreement and any later amendments?
+
+We’ll check who must receive the notice, how to deliver it and whether the ${period} start on dispatch or receipt. Then we can confirm the earliest end date.`;
+    save.disabled = !letter.value.trim();
+  }
+  supplier.addEventListener('change', updateLetter);
   function compare() {
     exceptions.replaceChildren();
-    document.querySelectorAll('#comparison tbody tr').forEach((row,index) => {
+    rows.forEach((row,index) => {
       const matches = row.cells[1].textContent === term.value + ' days';
-      row.cells[2].textContent = matches ? 'Match' : 'Check';
+      row.cells[2].textContent = matches ? 'Match' : parseInt(row.cells[1].textContent, 10) > Number(term.value) ? 'Longer' : 'Shorter';
       row.classList.toggle('flag', !matches);
       if (!matches) {
         const quote = document.createElement('blockquote');
@@ -124,13 +148,16 @@ if (steps) {
   }
   term.addEventListener('change',compare);
   compare();
-  const save = document.querySelector('#save');
-  const letter = document.querySelector('#letter');
-  letter.addEventListener('input', () => { save.disabled = !letter.value.trim(); });
+  updateLetter();
+  term.addEventListener('change', updateLetter);
+  letter.addEventListener('input', () => {
+    drafts.set(supplier.value, letter.value);
+    save.disabled = !letter.value.trim();
+  });
   save.addEventListener('click', () => {
     const download = document.createElement('a');
     download.href = URL.createObjectURL(new Blob([letter.value],{type:'text/plain;charset=utf-8'}));
-    download.download = 'Meridian-sample-email.txt';
+    download.download = supplier.value + '-sample-email.txt';
     download.click();
     setTimeout(() => URL.revokeObjectURL(download.href), 10000);
   });

@@ -22,7 +22,7 @@
 table{width:100%;border-collapse:collapse;margin:18px 0 0;text-align:left}
 th,td{padding:14px 5px;border-top:1px solid #173a301c}
 th{font-weight:400;color:#53605a}
-tbody tr:nth-child(2){background:#fcf6ea;color:#774214}
+#comparison tbody tr.flag{background:#fcf6ea;color:#774214}
 tbody mark{background:#f7dfac}
 .paper p,.paper strong{font:17px/1.48 Georgia,serif}
 .paper strong{font-size:22px}
@@ -90,4 +90,12 @@ tbody mark{background-image:linear-gradient(#f7dfac,#f7dfac)}
 @media(prefers-reduced-motion:no-preference){
   .entry .title{transition:color .16s}
   .entry .outbound{transition:transform .16s}
+}
+
+#supplier-choice:not([hidden]) {display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+#difference {font-size:1rem;line-height:1.5}
+@media (prefers-reduced-motion:no-preference) {
+  .sheet-demo article:not([hidden]) {animation:tour-step .36s ease-out}
+  #comparison tr.flag {animation:tour-step .32s ease-out}
+  @keyframes tour-step {from {opacity:.4;transform:translateY(6px)}}
 }

@@ -60,7 +60,7 @@
 #work [hidden],#estimate [hidden]{display:none!important}
 #timing,.practice{margin:24px 0}
 #timing label,.practice label,.payment-review label{display:block;font-size:15px;font-weight:500;margin-bottom:8px}
-#timing select,.practice select,#client-note{font:inherit;line-height:1.5;color:inherit;background:white;border:1px solid currentColor;border-radius:8px;padding:10px;max-width:100%;min-height:44px}
+#language,#timing select,.practice select,#client-note{font:inherit;line-height:1.5;color:inherit;background:white;border:1px solid currentColor;border-radius:8px;padding:10px;max-width:100%;min-height:44px}
 #client-note{width:100%;font-size:16px}
 .practice span{font-size:14px;margin-left:12px}
 #finding{font-weight:500;color:var(--leaf)}
@@ -89,3 +89,12 @@ html:has(.case-index){scroll-padding-top:68px}
 @media(max-width:700px){.case-index{justify-content:space-between;gap:4px;font-size:13px;padding-inline:3%}.case-index .index-pilot,.case-index a[href="#product"]{display:none}}
 @media(max-height:460px),print{.case-index{position:static}}
 @media print{.case-index{display:none}}
+
+#teams .plate {--art:none}
+#teams .plate > img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+#language-choice[hidden] {display:none}
+#language-choice:not([hidden]) {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 0}
+#client-note:lang(hi) {line-height:1.8}
+@media (max-width:600px) {
+  .hero .hero-story {font-size:17px;max-width:34ch;text-wrap:pretty}
+}

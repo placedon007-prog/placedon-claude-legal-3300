@@ -47,7 +47,7 @@ Explore the product<span>See how a team compares drafts and checks the evidence.
 <div><a href="/dashboard/solutions.html">Solutions by team<span>Explore workflows by team</span></a>
 <a href="/dashboard/product.html#drafting">Client communication<span>Turn a finding into a clear next step</span></a>
 <a href="/dashboard/company.html#services">Pilot planning<span>Choose a workflow to test with your team</span></a></div>
-<a class="feature" href="/dashboard/solutions.html"><span>By team</span><img alt="" class="guide-photo" src="/dashboard/photos/1522071820081-009f0129c71c.jpg"/>
+<a class="feature" href="/dashboard/solutions.html"><span>By team</span><img alt="" class="guide-photo" loading="lazy" src="/dashboard/photos/1522071820081-009f0129c71c.jpg"/>
 Explore legal workflows<span>See how each team approaches a matter.</span></a>
 </div></details>
 <details class="brief" name="navigation"><summary>Security</summary>
@@ -75,7 +75,7 @@ Prepare a sample document<span>Try a workflow without sharing client details.</s
 <a href="/dashboard/company.html#services">Services<span>Plan a pilot with your legal team</span></a>
 </div>
 <a class="feature" href="/dashboard/briefing-room.html#guide"><span>Featured</span>
-<img alt="" class="guide-photo" src="/dashboard/photos/1516979187457-637abb4f9353.jpg"/>
+<img alt="" class="guide-photo" loading="lazy" src="/dashboard/photos/1516979187457-637abb4f9353.jpg"/>
 Three things to check before you email a client
 <span>Check the wording, compare terms and identify gaps.</span></a>
 </div></details>
@@ -87,7 +87,7 @@ Three things to check before you email a client
 <div><a href="/dashboard/press.html">News and press<span>Company profile and logo files</span></a>
 <a href="/dashboard/company.html#services">Work with us<span>Plan a pilot for your legal team</span></a>
 <a href="/faq">FAQs<span>Common questions about Placedon</span></a></div>
-<a class="feature" href="/dashboard/company.html"><span>Our company</span><img alt="" class="guide-photo" src="/dashboard/photos/1497366811353-6870744d04b2.jpg"/>
+<a class="feature" href="/dashboard/company.html"><span>Our company</span><img alt="" class="guide-photo" loading="lazy" src="/dashboard/photos/1497366811353-6870744d04b2.jpg"/>
 Built for Indian legal practice<span>Learn what we’re building and where the pilot stands.</span></a>
 </div></details><a class="mobile-pilot" href="/waitlist?intent=pilot">Request a pilot →</a></div>
 <div class="actions"><a href="/login">Log in</a><a class="btn" href="/waitlist?intent=pilot">Request a pilot</a></div></nav></header>
@@ -98,12 +98,12 @@ Built for Indian legal practice<span>Learn what we’re building and where the p
 <p>Kavya wants to change suppliers next month. Check the terms of her agreement with Meridian, compare three contracts and edit a client reply using the sample files.</p><a class="skip-tools" href="#integrations">Go to integration previews ↓</a>
 <div aria-label="Tour steps" class="steps">
 <a href="#research"><span>01</span>Check the source</a><div class="step-note"><p>Read the words behind the answer. Notice what Clause 9 says about writing and what it leaves open about delivery.</p><a aria-label="Read More about Check the source" class="read-link" href="/dashboard/guide-research.html">Read More<span aria-hidden="true">→</span></a></div>
-<a href="#comparison"><span>02</span>Compare suppliers</a><div class="step-note"><p>Switch between 30 and 60 days. The table shows which suppliers differ from the period you chose. Open each exception to check the original wording.</p><a aria-label="Read More about Compare suppliers" class="read-link" href="/dashboard/guide-comparison.html">Read More<span aria-hidden="true">→</span></a></div>
+<a href="#comparison"><span>02</span>Compare suppliers</a><div class="step-note"><p>Switch between 30 and 60 days. The table shows which suppliers differ from the period you chose. Check each exception against the quoted clause. Your choice changes the comparison, never the contract.</p><a aria-label="Read More about Compare suppliers" class="read-link" href="/dashboard/guide-comparison.html">Read More<span aria-hidden="true">→</span></a></div>
 <a href="#drafting"><span>03</span>Edit the client note</a><div class="step-note"><p>Use the sample reply as a starting point. Check it against the contract, edit the text and download your version. Nothing is sent to Kavya.</p><a aria-label="Read More about Edit the client note" class="read-link" href="/dashboard/guide-drafting.html">Read More<span aria-hidden="true">→</span></a></div>
 </div></div>
 <div class="folio">
 <div class="sheet-demo">
-<div class="mast"><img alt="" src="/dashboard/mark.png" width="21"/>Meridian <span>Supplier review</span></div>
+<div class="mast"><img alt="" src="/dashboard/mark.png" width="21"/>Supplier review <span id="tour-progress"></span></div>
 <article id="research">
 <h2>How much notice must we give?</h2>
 <p>You need to give Meridian <b>30 days’ notice in writing</b>. Meridian must give you the same notice if it ends the contract.</p>
@@ -121,10 +121,12 @@ Built for Indian legal practice<span>Learn what we’re building and where the p
 <tr><td>Veda</td><td>30 days</td><td>Match</td></tr>
 </tbody></table>
 <details open=""><summary aria-live="polite">Exceptions</summary><div id="exceptions"></div></details>
-<a href="#drafting">Write to Kavya →</a>
+<a href="#drafting">Choose a supplier and draft a reply →</a>
 </article>
 <article id="drafting">
-<h2>Ending the Meridian agreement</h2>
+<h2>Giving notice to a supplier</h2>
+<label id="supplier-choice" hidden>Supplier <select id="supplier"><option>Meridian</option><option>Akash</option><option>Veda</option></select></label>
+<p id="difference" role="status"></p>
 <label>Edit the sample email<textarea id="letter" rows="8">Dear Kavya,
 
 You’ll need to give Meridian 30 days’ notice in writing. Could you send us the signed contract and any changes you’ve agreed to since then?
