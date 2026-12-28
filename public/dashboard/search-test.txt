@@ -1,0 +1,33 @@
+Placedon | Companies Act search check | 22 December 2026
+
+Question
+Can the search find the same section when its heading is the entire query?
+
+Method
+Backend snapshot f3b8c44ab0abbefede71c4e8f80c0acdd408d98c
+PYTHONPATH=. python3 scripts/retrieval_recall.py
+The script reads local Companies Act records, skips missing numbers or titles,
+omitted headings and headings under four characters, then calls checker.text_search.search.
+For each title, it checks whether the source section number appears first or
+in the first five results. The retrieval check uses neither a generative model
+nor customer files. The separate development set is small and was available
+during development. It cannot establish performance on new questions.
+
+Limits
+A heading appears in the material being searched. The test cannot establish
+legal correctness, currency, translation quality or time saved. Test ordinary
+questions separately with a lawyer, including questions with no supported answer.
+
+Original script output
+
+RETRIEVAL RECALL -- two numbers, never merged.
+
+  title-as-query, every live section   n=464
+    recall@1  452/464
+    recall@5  464/464
+    An EASY set: a heading is not a question. It measures the floor -- a section
+    its own title cannot reach is unreachable by any phrasing.
+
+  gold-set DEV rows naming a provision  n=12
+    recall@5  12/12
+    The held-out split is not read here.

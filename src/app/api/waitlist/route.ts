@@ -21,7 +21,9 @@ export async function POST(request: Request) {
   const now = Date.now();
   for (const [key, value] of attempts)
     if (value.expires <= now) attempts.delete(key);
-  if (attempts.size > 1000) attempts.clear();
+  // Bound memory without resetting every active limit at capacity.
+  if (!attempts.has(ip) && attempts.size >= 10000)
+    return reply({ error: "rateLimited" }, 429);
   const attempt = attempts.get(ip) ?? { count: 0, expires: now + 600000 };
   attempt.count++;
   attempts.set(ip, attempt);

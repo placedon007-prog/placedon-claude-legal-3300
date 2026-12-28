@@ -1,0 +1,72 @@
+.contacts{flex-basis:100%;display:flex;gap:16px 28px;flex-wrap:wrap;padding-top:24px;border-top:1px solid #14292529;font-size:15px}
+.contacts a:first-child{margin-right:auto}
+.contacts a{overflow-wrap:anywhere}
+main .tour-link,main a.read-link,main.reading a.read-link,main .reading details a.read-link{
+ display:inline-flex;align-items:center;gap:16px;padding:11px 18px;min-height:44px;border-radius:30px;
+ color:#174437;background:#e3ece6;text-decoration:none;font-size:15px;font-weight:500;
+ border:0;letter-spacing:0;margin:0 14px 16px 0
+}
+main .tour-link{margin:0;background:#173f34;color:white;font-size:17px;padding:14px 22px}
+.tour-link span,.read-link span{display:inline-block;font:20px/1 Arial,sans-serif}
+main .tour-link:is(:hover,:focus-visible),main a.read-link:is(:hover,:focus-visible),main .reading details a.read-link:is(:hover,:focus-visible){background:#255a4c;color:white}
+main .tour-link:focus-visible,main a.read-link:focus-visible,.manual .btn:focus-visible{outline-color:#245747}
+.steps .step-note{display:none}
+.steps a[aria-current]+.step-note{display:block;padding-left:38px}
+.step-note p{margin:0 0 10px;font-size:16px}
+.steps{margin-top:20px}
+.steps>a{padding-block:15px}
+.story>p{margin-block:18px}
+.inner .story h1{font-size:clamp(40px,4.3vw,74px)}
+.folio,.chapter .stage{background:var(--shade),var(--photo) center/cover}
+.folio,.chapter .sea{--shade:linear-gradient(130deg,#123c3666,#0d211555);--photo:url(library.jpg)}
+.folio:has(#comparison:not([hidden])),.chapter .sand{--shade:linear-gradient(120deg,#5735174d,#c3804750);--photo:url(document-review.jpg)}
+.folio:has(#drafting:not([hidden])),.chapter .slate{--shade:linear-gradient(120deg,#1d344444,#5e839878);--photo:url(writing.jpg)}
+.folio{padding:clamp(72px,8.5vw,136px) 7% 6%;align-items:end;min-height:0}
+.sheet-demo{box-shadow:0 16px 40px #07171233}
+.more-tour{background:white}
+.more-tour>div{display:grid;grid-template-columns:repeat(3,1fr);gap:3vw;margin-top:38px}
+.more-tour img{width:100%;object-fit:cover;aspect-ratio:1.6;border-radius:6px;margin-bottom:16px}
+.more-tour strong{font-size:clamp(20px,1.6vw,28px);font-weight:500}
+.more-tour p{font-size:16px;margin:10px 0}
+.more-tour a:hover{text-decoration:none}
+.more-tour a:hover strong{text-decoration:underline;text-underline-offset:5px}
+.guide-lead,.guide-body,.directory{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:7vw;padding-block:5vw}
+.guide-lead{background:#e9ede6}
+.guide-lead small{margin:40px 0 18px}
+.guide-lead img{width:100%;aspect-ratio:1.3;object-fit:cover;border-radius:7px}
+.inner .manual h1{font-size:clamp(42px,4.6vw,78px)}
+.guide-body,.directory{grid-template-columns:1fr 2fr;align-items:start}
+.guide-body{background:white}
+.guide-body aside{position:sticky;top:40px;display:grid;gap:18px;color:#3e5d53}
+.guide-body article{margin-bottom:38px;border-bottom:1px solid #ced6cf;padding-bottom:20px}
+.manual h2{font-size:clamp(28px,2.5vw,44px)}
+.manual p{max-width:62ch;line-height:1.7}
+.manual .btn{background:#153a31;color:white}
+.directory a{display:flex;justify-content:space-between;gap:20px;padding:18px 0;border-bottom:1px solid #ccd5cf;font-size:19px}
+.directory a:first-child{border-top:1px solid #ccd5cf}
+@media(max-width:850px){
+ .guide-lead,.guide-body,.directory,.more-tour>div{grid-template-columns:100%;gap:28px}
+ .guide-body aside{position:static;gap:12px}
+ .guide-lead img{aspect-ratio:1.7}
+ .folio{padding:84px 4% 4%}
+ .steps .step-note p{max-width:48ch}
+ .contacts a:first-child{flex-basis:100%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .tour-link span,.read-link span{transition:transform .24s cubic-bezier(.2,.75,.3,1)}
+ :is(.tour-link,.read-link):is(:hover,:focus-visible) span{transform:translateX(4px)}
+ .tour-link,.read-link{transition:background .2s,color .2s}
+ .steps .step-note,.guide-lead img{animation:enter .3s ease-out}
+ .folio article:not([hidden]){animation:turn-page .32s ease-out}
+ @keyframes turn-page{from{opacity:.3;transform:translateY(9px)}to{opacity:1;transform:none}}
+}
+/* Keep the subject visible above the paper even when the draft grows. */
+.folio,.chapter .stage{position:relative;isolation:isolate;overflow:hidden;--crop:50% 44%}
+.folio:has(#comparison:not([hidden])),.chapter .sand{--crop:50% 65%}
+.folio:has(#drafting:not([hidden])),.chapter .slate{--crop:50% 54%}
+.folio:before,.chapter .stage:before{
+ content:"";position:absolute;inset:0 0 auto;z-index:-1;height:clamp(164px,16vw,270px);
+ background:var(--shade),var(--photo) var(--crop)/cover;
+ mask-image:linear-gradient(#000 50%,transparent)
+}
+.chapter .stage{padding-top:clamp(88px,8.5vw,136px)}

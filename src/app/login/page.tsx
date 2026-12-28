@@ -13,13 +13,6 @@ import "./login.css";
 export const metadata: Metadata = { title: "Sign in", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-/** What the product does, stated as it behaves today. No figure, no claim of accuracy. */
-const PROOFS = [
-  { key: "Quote", text: "Every answer carries the provision it rests on, word for word." },
-  { key: "Abstain", text: "When it cannot verify, it says so and names what is missing." },
-  { key: "Trace", text: "Every run is recorded step by step, and can be opened later." },
-] as const;
-
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ next?: string | string[]; ended?: string; invited?: string }> }) {
   if (await hasSession()) redirect("/app");
   const { next, ended, invited } = await searchParams;
@@ -30,43 +23,19 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
   return (
     <div className="console auth">
-      <aside className="auth-brand" aria-labelledby="auth-brand-title">
-        <div className="auth-brand-top">
-          <PlacedonMark className="auth-mark" />
-          <span className="auth-wordmark">Placedon</span>
-        </div>
-        <div className="auth-claim">
-          <p className="auth-headline" id="auth-brand-title">
-            A witness,
-            <br />
-            not a tool.
-          </p>
-          <ul className="auth-proofs">
-            {PROOFS.map((p) => (
-              <li key={p.key}>
-                <span className="auth-proof-key">{p.key}</span>
-                <span>{p.text}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <p className="auth-foot">
-          Indian corporate law · Prototype, pre-launch · Not legal advice
-        </p>
-      </aside>
-
       <main className="auth-panel">
         <div className="auth-card">
-          <div className="auth-card-mark">
-            <PlacedonMark className="auth-mark-sm" title="Placedon" />
-          </div>
+          <Link href="/" className="auth-home" aria-label="Placedon home">
+            <PlacedonMark className="auth-mark" />
+            Placedon
+          </Link>
           <h1 className="auth-title">Sign in</h1>
           {ended ? <p className="auth-status" role="status">Your session ended. Sign in again to continue.</p> : null}
           {invited ? <p className="auth-status" role="status">Your account is ready. Sign in with the email your invite was sent to.</p> : null}
           <p className="auth-lede">
             {mode === "accounts"
-              ? "Use the email address your workspace invited."
-              : "This console is private to pilot workspaces."}
+              ? "Use the email address on your invitation."
+              : "Enter the passcode your team shared with you."}
           </p>
 
           {configurationIssue ? (
@@ -83,18 +52,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               </details>
             </>
           ) : (
-            <>
-              <LoginForm next={nextPath} />
-              <p className="auth-note">
-                <span className="auth-note-key">Prototype</span>
-                One shared passcode per workspace, and a session that lasts a working day.
-                Personal accounts come next.
-              </p>
-            </>
+            <LoginForm next={nextPath} />
           )}
 
           <p className="auth-help">
-            No access yet? Placedon is in private pilot.{" "}
+            New to Placedon?{" "}
             <Link href="/waitlist?intent=pilot">Request a pilot</Link>
           </p>
         </div>

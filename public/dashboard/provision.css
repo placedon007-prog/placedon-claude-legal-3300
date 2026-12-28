@@ -1,0 +1,51 @@
+.answerShow fieldset {scroll-margin-top:16px}
+.answerShow .folioView {padding:4% 6%}
+.answerShow .answerbody {background:#fffC;padding:3.5%;align-items:stretch;grid-template-columns:1.25fr 1fr}
+.answerShow .answerbody aside {min-width:0}
+.answerShow .answerbody aside p {font-size:16px}
+.answerShow .answerbody aside strong {line-height:1.35}
+.pagehint,.official>span {font-size:14px;line-height:1.5;color:var(--muted);margin-top:auto}
+.answerShow .provision {background:#faf9f2;border-block:1px solid var(--rule)}
+.provision summary {padding:18px 3.5%;font-size:17px;font-weight:500;color:#154839}
+.provision summary::after {font-size:22px;font-weight:400}
+.provision summary:hover {background:#e8eee6}
+.provision summary:focus-visible,.advance:focus-visible {outline:2px solid #154839;outline-offset:-4px}
+.lawtext {padding:22px 3.5% 28px;background:#fff}
+.lawtext small {font-size:14px;color:var(--muted);margin-bottom:12px}
+.lawtext h3 {font:normal clamp(25px,2.25vw,38px)/1.15 Georgia,serif;letter-spacing:-.03em}
+.lawtext h4 {font-weight:500;font-size:19px;line-height:1.35;margin:0}
+.lawtext p {font-size:16px;margin:10px 0 16px}
+.lawtext p.definition {color:#54645c;margin:8px 0 24px}
+.lawgrid {display:grid;grid-template-columns:1fr 1.1fr;gap:6%;border-block:1px solid var(--rule);padding:24px 0 12px}
+.lawgrid dl {margin:18px 0 0}
+.lawgrid dl div {display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--rule);padding:12px 0}
+.lawgrid dd {margin:0;font-weight:500;text-align:right}
+.official {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px 15px;padding-top:14px}
+.official>span {margin:0}
+.answerShow .advance:not([hidden]) {display:flex;align-items:center;gap:10px;padding:18px 3.5%;background:#e5eee7;border:0;width:100%;font:500 16px/1.4 "Helvetica Neue",Arial,sans-serif;text-align:left;cursor:pointer;color:#123f31}
+.advance:hover {background:#d4e4db!important}
+.advance span {font-size:20px}
+.figures caption {text-align:left;font-size:18px;padding-bottom:12px}
+.figures th,.figures td {font-size:15px;padding:12px 2px;color:var(--ink)}
+.figures th:not(:first-child),.figures td {text-align:right}
+.figures mark {display:inline-block;padding:0 6px}
+@media(max-width:1050px){
+ .answerShow .folioView {padding:3%}
+ .answerShow .answerbody {grid-template-columns:1fr 1fr;gap:3%}
+}
+@media(max-width:820px){
+ .answerShow .answerbody,.lawgrid {grid-template-columns:100%;gap:20px}
+ .answerShow .answerbody,.lawtext {padding:20px}
+ .provision summary,.answerShow .advance:not([hidden]) {padding:16px 20px}
+}
+@media(max-width:480px){
+ .answerShow .answerbody,.lawtext {padding:15px}
+ .answerShow .answerbody aside {padding:12px}
+ .answerShow .mastline {flex-wrap:wrap}
+ .answerShow .mastline span {font-size:11px}
+ .figures th,.figures td {font-size:13px}
+ .answerShow label {font-size:14px;margin-right:12px}
+ .answerShow .bubble {margin-bottom:16px}
+ .answerShow .answerbody blockquote {margin:12px 0}
+ .lawgrid dl div {font-size:15px}
+}

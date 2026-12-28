@@ -1,5 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { requestSchema } from "@/lib/request-schema";
 import Link from "next/link";
 import { formContent } from "@/lib/placedon-content/content/waitlist";
 import type { FormFieldCopy } from "@/lib/placedon-content/content/types";
@@ -14,19 +16,25 @@ type Intent = "waitlist" | "pilot";
  */
 const WEB3FORMS_ACCESS_KEY = "2fc8ec09-4cad-46fe-96ee-a67b244a616e";
 export function RequestForm({
-  initialIntent,
   enabled,
   noticeVersion,
   consentVersion,
 }: {
-  initialIntent: Intent;
   enabled: boolean;
   noticeVersion: string;
   consentVersion: string;
 }) {
-  const [intent, setIntent] = useState<Intent>(initialIntent);
+  const query = useSearchParams();
+  const selected = query.get("intent") === "waitlist" ? "waitlist" : "pilot";
+  const [submitted, setSubmitted] = useState<Intent | null>(null);
+  const [success, setSuccess] = useState<Intent | null>(null);
+  const intent = success ?? submitted ?? selected;
+  const [role, setRole] = useState("");
+  const [reference, setReference] = useState("");
+  const [workflow, setWorkflow] = useState(
+    query.get("task") === "payment" ? "Compare invoice and acceptance dates across two payment clauses." : "",
+  );
   const [pending, setPending] = useState(false);
-  const [success, setSuccess] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [invalid, setInvalid] = useState<string[]>([]);
   const requestId = useRef<string | null>(null);
@@ -41,7 +49,10 @@ export function RequestForm({
   }
   function changeIntent(next: Intent) {
     if (pending) return;
-    setIntent(next);
+    const url = new URL(window.location.href);
+    url.searchParams.set("intent", next);
+    window.history.pushState(null, "", url);
+    started.current = false;
     setInvalid([]);
     setFeedback("");
     requestId.current = null;
@@ -59,60 +70,6 @@ export function RequestForm({
       return;
     }
 
-    // No internal sink wired → deliver the request through Web3Forms, which
-    // emails it to the operator server-side (reliable on any device). When a
-    // reviewed internal sink is configured (`enabled`), the flow below runs.
-    if (!enabled) {
-      const data = new FormData(formEl);
-      // Honeypot: a filled hidden field means a bot — accept silently, send nothing.
-      if ((data.get("website") as string)?.length) {
-        setSuccess(true);
-        return;
-      }
-      setPending(true);
-      setFeedback("");
-      const label = intent === "pilot" ? "Pilot request" : "Register interest";
-      const payload: Record<string, string> = {
-        access_key: WEB3FORMS_ACCESS_KEY,
-        subject: `Placedon: ${label}`,
-        from_name: "Placedon website",
-        request_type: label,
-        email: String(data.get("email") ?? ""),
-        name: String(data.get("name") ?? ""),
-        organisation: String(data.get("organisation") ?? ""),
-        role: String(data.get("role") ?? ""),
-        product_updates:
-          data.get("productUpdatesConsent") === "on" ? "yes" : "no",
-      };
-      if (intent === "pilot")
-        payload.workflow = String(data.get("workflow") ?? "");
-      try {
-        const response = await fetch("https://api.web3forms.com/submit", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify(payload),
-          signal: AbortSignal.timeout(20000),
-        });
-        const result = await response.json();
-        if (response.ok && result.success) {
-          track("generate_lead", { intent });
-          track("request_submitted", { intent });
-          setSuccess(true);
-        } else {
-          setFeedback(formContent.errors.storageFailure.description);
-        }
-      } catch {
-        setFeedback(formContent.errors.networkUncertain.description);
-      } finally {
-        setPending(false);
-      }
-      return;
-    }
-
-    setPending(true);
     setFeedback("");
     setInvalid([]);
     const data = new FormData(formEl);
@@ -129,7 +86,65 @@ export function RequestForm({
       requestId.current = crypto.randomUUID();
       fingerprint.current = nextFingerprint;
     }
-    const body = { ...payload, requestId: requestId.current };
+    const parsed = requestSchema.safeParse({ ...payload, requestId: requestId.current });
+    if (!parsed.success) {
+      const fields = parsed.error.issues.map(issue => String(issue.path[0]));
+      setInvalid(fields);
+      setFeedback("Please check the highlighted fields before sending.");
+      const field = formEl.elements.namedItem(fields[0]);
+      if (field instanceof HTMLElement) field.focus();
+      return;
+    }
+    const body = parsed.data;
+    setReference(body.requestId);
+    setSubmitted(intent);
+    setPending(true);
+    if (!enabled) {
+      const label = intent === "pilot" ? "Pilot request" : "Register interest";
+      const delivery: Record<string, string> = {
+        access_key: WEB3FORMS_ACCESS_KEY,
+        subject: `Placedon: ${label}`,
+        from_name: "Placedon website",
+        request_type: label,
+        request_id: body.requestId,
+        request_consent: "yes",
+        consent_version: body.consentVersion,
+        notice_version: body.noticeVersion,
+        email: body.email,
+        name: body.name,
+        organisation: body.organisation,
+        role: body.role,
+        product_updates:
+          data.get("productUpdatesConsent") === "on" ? "yes" : "no",
+      };
+      if (body.intent === "pilot") delivery.workflow = body.workflow;
+      try {
+        const response = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify(delivery),
+          signal: AbortSignal.timeout(20000),
+        });
+        const result = await response.json();
+        if (response.ok && result.success) {
+          track("generate_lead", { intent });
+          track("request_submitted", { intent });
+          setSuccess(intent);
+        } else {
+          setFeedback(formContent.errors.storageFailure.description);
+        }
+      } catch {
+        setFeedback(formContent.errors.networkUncertain.description);
+      } finally {
+        setPending(false);
+        setSubmitted(null);
+      }
+      return;
+    }
+
     try {
       const response = await fetch("/api/waitlist", {
         method: "POST",
@@ -143,7 +158,8 @@ export function RequestForm({
         result.stored === true &&
         result.requestId === requestId.current
       ) {
-        setSuccess(true);
+        setSuccess(intent);
+        track("request_submitted", { intent });
         if (result.emailStatus === "failed")
           setFeedback(formContent.successEmailFailed);
         else if (result.emailStatus !== "sent")
@@ -169,6 +185,7 @@ export function RequestForm({
       setFeedback(formContent.errors.networkUncertain.description);
     } finally {
       setPending(false);
+      setSubmitted(null);
     }
   }
   if (success)
@@ -176,7 +193,8 @@ export function RequestForm({
       <div className="request-form" role="status">
         <p className="eyebrow">Request received</p>
         <h2>{copy.success.title}</h2>
-        <p>{copy.success.description}</p>
+        <p>{enabled ? copy.success.description : "Your request was accepted for delivery. Access is subject to review."}</p>
+        <p className="pilot-reference">Request reference<br />{reference}</p>
         {feedback && <p className="form-feedback">{feedback}</p>}
         <Link className="text-link" href={copy.success.action.href}>
           {copy.success.action.label}
@@ -191,27 +209,17 @@ export function RequestForm({
       onFocusCapture={markStart}
       aria-label={formContent.formLabel}
     >
-      <div className="intent-controls" aria-label="Request type">
-        {(["waitlist", "pilot"] as const).map((value) => (
-          <button
-            type="button"
-            key={value}
-            aria-pressed={intent === value}
-            onClick={() => changeIntent(value)}
-            disabled={pending}
-          >
-            {formContent.purposes[value].label}
-          </button>
-        ))}
-      </div>
-      <p className="small muted">{copy.description}</p>
+      <h1 className="auth-title">{copy.label}</h1>
+      <p className="pilot-intro">
+        {intent === "pilot" ? "Tell us about one task your team would like to try." : copy.description}
+      </p>
       <fieldset
         disabled={pending}
         style={{ border: 0, padding: 0, margin: 0 }}
       >
         <legend className="sr-only">Contact details and consent</legend>
         {(copy.fields as readonly FormFieldCopy[]).map((field) => (
-          <div className="field" key={field.name}>
+          <div className="field" data-field={field.name} key={field.name}>
             <label htmlFor={field.name}>
               {field.label}
               <span>{field.required ? "Required" : "Optional"}</span>
@@ -220,7 +228,8 @@ export function RequestForm({
               <select
                 id={field.name}
                 name={field.name}
-                defaultValue=""
+                value={role}
+                onChange={event => setRole(event.target.value)}
                 aria-describedby={`${field.name}-help`}
                 aria-invalid={invalid.includes(field.name)}
               >
@@ -236,8 +245,10 @@ export function RequestForm({
                 name={field.name}
                 required={field.required}
                 maxLength={field.maxLength}
-                placeholder={field.example}
-                rows={4}
+                placeholder="For example, compare notice periods across three supplier agreements."
+                value={workflow}
+                onChange={event => setWorkflow(event.target.value)}
+                rows={2}
                 aria-describedby={`${field.name}-help`}
                 aria-invalid={invalid.includes(field.name)}
               />
@@ -255,13 +266,23 @@ export function RequestForm({
               />
             )}
             <p id={`${field.name}-help`} className="field-help">
-              {field.help}
+              {field.name === "workflow" ? "Leave out client names, case numbers and confidential details." : field.help}
             </p>
             {invalid.includes(field.name) && (
               <p className="field-error">Review this field and try again.</p>
             )}
           </div>
         ))}
+        {intent === "pilot" && (
+          <details className="pilot-plan">
+            <summary>How would we test this workflow?</summary>
+            <p>{role.includes("company-secretary")
+                ? "Try a fictional board appointment. Compare the minutes with the register and check whether the reviewer flags conflicting dates."
+                : role === "advocate"
+                  ? "Start with a public provision. Have a colleague check the wording, effective date and exceptions against the original."
+                  : "Choose one fictional matter. Write down the result you expect and the evidence a reviewer should check."} Measure time through sign-off and record every correction.</p>
+          </details>
+        )}
         <div className="honeypot" aria-hidden="true">
           <label htmlFor="website">Leave this field empty</label>
           <input
@@ -275,6 +296,7 @@ export function RequestForm({
         <div className="checkbox-row">
           <input
             type="checkbox"
+            key={intent}
             id="requestConsent"
             name="requestConsent"
             required
@@ -298,14 +320,20 @@ export function RequestForm({
         </div>
       )}
       <button
-        className="button form-submit"
+        className="auth-submit"
         type="submit"
         disabled={pending}
       >
         {pending ? copy.pendingLabel : copy.submitLabel}
       </button>
+      <div className="pilot-switch">
+        {intent === "pilot" ? "Only looking for updates?" : "Have a task in mind?"}{" "}
+        <button type="button" disabled={pending} onClick={() => changeIntent(intent === "pilot" ? "waitlist" : "pilot")}>
+          {intent === "pilot" ? "Register interest" : "Request a pilot"}
+        </button>
+      </div>
       <p className="form-smallprint">
-        {formContent.submitNotice}
+        No payment required. A request doesn’t guarantee access.
         <br />
         <Link href="/privacy">Privacy policy</Link> ·{" "}
         <Link href="/terms">Terms</Link>
