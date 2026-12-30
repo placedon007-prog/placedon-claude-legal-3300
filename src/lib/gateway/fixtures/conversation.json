@@ -1,5 +1,5 @@
 {
- "_recorded": "AGM summary and citation ranges corrected against Section 96(1) on 2026-12-30. Original recording from 2026-10-07 against the real gateway (backend ca1e86a) on its in-memory store, scratch key, tenant 00000000-0000-0000-0000-00000000c0de. Not composed: every field is what the gateway returned.",
+ "_recorded": "AGM summary and citation ranges corrected against Section 96(1) on 2026-12-30. Original recording from 2026-10-07 against the real gateway (backend ca1e86a) on its in-memory store, scratch key, tenant 00000000-0000-0000-0000-00000000c0de.",
  "send_answered": {
   "conversation_id": "b790a342-e4a6-4f5c-9b44-b96254bb6aa6",
   "message_id": "9fb6a84e-2a34-4e37-9f10-834305b56565",
