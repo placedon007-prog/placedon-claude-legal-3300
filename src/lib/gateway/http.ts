@@ -1,3 +1,4 @@
+import type { CitationTarget } from "../citation-target";
 import "../engine/server-guard";
 import type { z } from "zod";
 import { engineFail, engineOk, type EngineResult } from "../engine/errors";
@@ -585,14 +586,12 @@ export class HttpGateway implements GatewayProvider {
     );
   }
 
-  citationGet(input: {
-    citationId: string;
-    conversationId: string;
-  }): Promise<EngineResult<CitationGet>> {
+  citationGet(input: CitationTarget): Promise<EngineResult<CitationGet>> {
     return this.call(GATEWAY_ROUTES.citationGet, GATEWAY_ROUTES.citationGet,
       citationGetSchema, {
         method: "POST",
-        body: { citation_id: input.citationId, conversation_id: input.conversationId },
+        body: { citation_id: input.citationId, conversation_id: input.conversationId,
+          message_id: input.messageId, expected: input.expected },
       });
   }
 

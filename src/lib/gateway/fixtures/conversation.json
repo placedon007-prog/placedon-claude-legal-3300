@@ -1,5 +1,5 @@
 {
- "_recorded": "2026-10-07 against the real gateway (backend ca1e86a) on its in-memory store, scratch key, tenant 00000000-0000-0000-0000-00000000c0de. Not composed: every field is what the gateway returned.",
+ "_recorded": "AGM summary and citation ranges corrected against Section 96(1) on 2026-12-30. Original recording from 2026-10-07 against the real gateway (backend ca1e86a) on its in-memory store, scratch key, tenant 00000000-0000-0000-0000-00000000c0de.",
  "send_answered": {
   "conversation_id": "b790a342-e4a6-4f5c-9b44-b96254bb6aa6",
   "message_id": "9fb6a84e-2a34-4e37-9f10-834305b56565",
@@ -21,7 +21,7 @@
    "as_of": "2026-10-07",
    "text_blocks": [
     {
-     "text": "1. A company shall hold its annual general meeting within a period of six months from the date of closing of the financial year.\n   — Companies Act 2013, s.96 [350:626]\n2. The Registrar may extend the time within which any annual general meeting shall be held by a period not exceeding three months.\n   — Companies Act 2013, s.96 [826:1044]",
+     "text": "1. Section 96 excludes One Person Companies. Under its general rule, hold the first annual general meeting within nine months of the first financial year closing. For later meetings, check both limits — six months from the financial year closing and fifteen months since the previous annual general meeting.\n   — Companies Act 2013, s.96 [0:626]\n2. For a special reason, the Registrar may grant up to three extra months for a later annual general meeting. This extension is unavailable for the first meeting.\n   — Companies Act 2013, s.96 [826:1044]",
      "citation_ids": [
       "c1",
       "c2"
@@ -44,7 +44,7 @@
      "source": "corpus/companies_act/1287.json",
      "fetched_at": "2026-08-18T22:16:51+00:00",
      "sha256": "f9a5251b8cd0f98049d030733323000e76ce8d3a4e867634c7fb1b66d85490fe",
-     "quote": "Provided that in case of the first annual general meeting, it shall be held within a period of nine\nmonths from the date of closing of the first financial year of the company and in any other case, within a\nperiod of six months, from the date of closing of the financial year:"
+     "quote": "(1) Every company other than a One Person Company shall in each\nyear hold in addition to any other meetings, a general meeting as its annual general meeting and shall\nspecify the meeting as such in the notices calling it, and not more than fifteen months shall elapse\nbetween the date of one annual general meeting of a company and that of the next:\nProvided that in case of the first annual general meeting, it shall be held within a period of nine\nmonths from the date of closing of the first financial year of the company and in any other case, within a\nperiod of six months, from the date of closing of the financial year:"
     },
     {
      "id": "c2",
@@ -116,7 +116,7 @@
     "source": "corpus/companies_act/1287.json",
     "fetched_at": "2026-08-18T22:16:51+00:00",
     "sha256": "f9a5251b8cd0f98049d030733323000e76ce8d3a4e867634c7fb1b66d85490fe",
-    "quote": "Provided that in case of the first annual general meeting, it shall be held within a period of nine\nmonths from the date of closing of the first financial year of the company and in any other case, within a\nperiod of six months, from the date of closing of the financial year:"
+    "quote": "(1) Every company other than a One Person Company shall in each\nyear hold in addition to any other meetings, a general meeting as its annual general meeting and shall\nspecify the meeting as such in the notices calling it, and not more than fifteen months shall elapse\nbetween the date of one annual general meeting of a company and that of the next:\nProvided that in case of the first annual general meeting, it shall be held within a period of nine\nmonths from the date of closing of the first financial year of the company and in any other case, within a\nperiod of six months, from the date of closing of the financial year:"
    },
    "message_id": "9fb6a84e-2a34-4e37-9f10-834305b56565",
    "reverified": true,
@@ -175,7 +175,7 @@
      "as_of": "2026-10-07",
      "text_blocks": [
       {
-       "text": "1. A company shall hold its annual general meeting within a period of six months from the date of closing of the financial year.\n   — Companies Act 2013, s.96 [350:626]\n2. The Registrar may extend the time within which any annual general meeting shall be held by a period not exceeding three months.\n   — Companies Act 2013, s.96 [826:1044]",
+       "text": "1. Section 96 excludes One Person Companies. Under its general rule, hold the first annual general meeting within nine months of the first financial year closing. For later meetings, check both limits — six months from the financial year closing and fifteen months since the previous annual general meeting.\n   — Companies Act 2013, s.96 [0:626]\n2. For a special reason, the Registrar may grant up to three extra months for a later annual general meeting. This extension is unavailable for the first meeting.\n   — Companies Act 2013, s.96 [826:1044]",
        "citation_ids": [
         "c1",
         "c2"
@@ -198,7 +198,7 @@
        "source": "corpus/companies_act/1287.json",
        "fetched_at": "2026-08-18T22:16:51+00:00",
        "sha256": "f9a5251b8cd0f98049d030733323000e76ce8d3a4e867634c7fb1b66d85490fe",
-       "quote": "Provided that in case of the first annual general meeting, it shall be held within a period of nine\nmonths from the date of closing of the first financial year of the company and in any other case, within a\nperiod of six months, from the date of closing of the financial year:"
+       "quote": "(1) Every company other than a One Person Company shall in each\nyear hold in addition to any other meetings, a general meeting as its annual general meeting and shall\nspecify the meeting as such in the notices calling it, and not more than fifteen months shall elapse\nbetween the date of one annual general meeting of a company and that of the next:\nProvided that in case of the first annual general meeting, it shall be held within a period of nine\nmonths from the date of closing of the first financial year of the company and in any other case, within a\nperiod of six months, from the date of closing of the financial year:"
       },
       {
        "id": "c2",

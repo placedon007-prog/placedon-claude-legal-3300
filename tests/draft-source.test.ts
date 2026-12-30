@@ -8,7 +8,7 @@ import RECORDED from "../src/lib/gateway/fixtures/conversation.json" with { type
 
 const recorded = envelopeSchema.parse(RECORDED.send_answered.envelope);
 function answer(key: string, overrides: Partial<Envelope> = {}): Turn {
-  return { key, question: key, state: { phase: "answered", conversationId: "thread",
+  return { key, question: key, state: { phase: "answered", conversationId: "thread", messageId: key,
     envelope: { ...recorded, task: "RESEARCH_QUESTION", status: "ANSWERED", run_id: key, ...overrides },
     draftId: null, code: null, region: null } };
 }
