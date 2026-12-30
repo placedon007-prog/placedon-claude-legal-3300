@@ -3,6 +3,7 @@ import "../engine/server-guard";
 import { engineFail, engineOk, type EngineResult } from "../engine/errors";
 import { GATEWAY_ROUTES } from "../engine/types";
 import { STATES, profileFactSchema, type CompanyFact, type ProfileFact } from "../company-facts";
+import { matchesTarget, type CitationTarget } from "../citation-target";
 import type { GatewayProvider } from "./provider";
 import RECORDED from "./fixtures/conversation.json" with { type: "json" };
 import SOURCES from "./fixtures/sources.json" with { type: "json" };
@@ -669,23 +670,25 @@ export class MockGateway implements GatewayProvider {
     return engineOk({ conversation: { conversation_id: conversationId, title }, messages: messages.map((m) => withDemoProgress(m, now)) });
   }
 
-  async citationGet(input: {
-    citationId: string;
-    conversationId: string;
-  }): Promise<EngineResult<CitationGet>> {
-    const raw = (RECORDED.citations as Record<string, unknown>)[input.citationId];
-    const read = raw === undefined ? undefined : citationGetOkSchema.parse(raw);
-    // A past-date turn in this demo thread re-reads against its own date, as the gateway does.
-    // ponytail: recorded citation ids repeat across turns, so a thread mixing dates takes the first dated turn.
-    const law = THREADS.get(input.conversationId)?.find((m) => m.metadata?.law_as_of)?.metadata?.law_as_of;
-    const hit = read && law ? { ...read, law_as_of: { date: law.date, rebuilt: law.rebuilt } } : read;
-    return engineOk(
-      hit ?? {
-        status: "REFUSED",
-        code: "NOT_FOUND",
-        detail: `no citation '${input.citationId}' in conversation '${input.conversationId}'`,
-      },
+  async citationGet(input: CitationTarget): Promise<EngineResult<CitationGet>> {
+    const stored = THREADS.get(input.conversationId)?.find(
+      (m) => m.role === "assistant" && m.message_id === input.messageId,
     );
+    const reply = stored && withDemoProgress(stored, Date.now());
+    const cited = reply?.envelope?.citations.filter((c) => c.id === input.citationId);
+    const raw = (RECORDED.citations as Record<string, unknown>)[input.citationId];
+    if (reply && cited?.length === 1 && raw) {
+      const law = reply.metadata?.law_as_of;
+      const hit = citationGetOkSchema.parse({
+        ...citationGetOkSchema.parse(raw),
+        message_id: reply.message_id,
+        law_as_of: law && { date: law.date, rebuilt: law.rebuilt },
+      });
+      if (matchesTarget(input, hit) && matchesTarget({ ...input, expected: cited[0] }, hit)) {
+        return engineOk(hit);
+      }
+    }
+    return engineOk({ status: "REFUSED", code: "NOT_FOUND", detail: "The selected source is unavailable for this answer." });
   }
 
   async reviewContract(input: {

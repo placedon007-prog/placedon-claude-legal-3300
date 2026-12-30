@@ -29,7 +29,7 @@ export function AccountForm({ next }: { next?: string }) {
       <div className="auth-field">
         <div className="auth-label-row">
           <label htmlFor="password">Password</label>
-          <span className="auth-hint">Forgot it? Ask your workspace admin.</span>
+          <span className="auth-hint">Forgotten it? Ask your administrator.</span>
         </div>
         <div className="auth-password">
           <input

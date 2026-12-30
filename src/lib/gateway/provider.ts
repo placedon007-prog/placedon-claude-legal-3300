@@ -1,3 +1,4 @@
+import type { CitationTarget } from "../citation-target";
 import "../engine/server-guard";
 import type { EngineResult } from "../engine/errors";
 import type {
@@ -259,10 +260,7 @@ export interface GatewayProvider {
   conversationList(matterId: string): Promise<EngineResult<import("./types").ConversationList>>;
   conversationGet(conversationId: string): Promise<EngineResult<ConversationGet>>;
   /** One citation for the source panel, its quote re-read from the corpus at call time. */
-  citationGet(input: {
-    citationId: string;
-    conversationId: string;
-  }): Promise<EngineResult<CitationGet>>;
+  citationGet(input: CitationTarget): Promise<EngineResult<CitationGet>>;
 
   /* ── calendar ───────────────────────────────────────────────────────────── */
   /**
