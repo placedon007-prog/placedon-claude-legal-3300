@@ -40,6 +40,7 @@ test("reload preserves outcome, per-turn source report, document IDs, and work p
   assert.equal(turn.key, "request-12345678");
   assert.equal(turn.state?.phase, "answered");
   if (turn.state?.phase !== "answered") throw new Error("missing answer");
+  assert.equal(turn.state.messageId, "assistant");
   assert.equal(turn.state.envelope.status, "PARTIAL");
   assert.equal(turn.state.draftId, "draft-123");
   assert.deepEqual(turn.state.artifacts, metadata.artifacts);
@@ -167,4 +168,34 @@ test("reload keeps the excerpts from attached documents that the backend served"
   if (turn.state?.phase !== "answered") throw new Error("missing answer");
   assert.equal(turn.state.documentEvidence?.passages[0].text, "Resolution(s) passed by Members");
   assert.deepEqual(turn.state.documentEvidence?.limitations, document_evidence.limitations);
+});
+
+test("HTTP source lookup binds the passage to the assistant message rather than the request key", async () => {
+  const original = globalThis.fetch;
+  const expected = RECORDED.send_answered.envelope.citations[0];
+  let sent;
+  globalThis.fetch = async (_url, init) => {
+    sent = JSON.parse(String(init?.body));
+    return Response.json({citation: expected, message_id: "assistant-2", reverified: true, reverified_note: "verified"});
+  };
+  try {
+    const result = await new HttpGateway("http://127.0.0.1:8021", "test-key").citationGet({
+      conversationId: "thread", messageId: "assistant-2", citationId: expected.id, expected,
+    });
+    assert.ok(result.ok);
+    assert.deepEqual(sent, {conversation_id: "thread", message_id: "assistant-2", citation_id: expected.id, expected});
+  } finally { globalThis.fetch = original; }
+});
+
+test("the panel rejects a different message, date or passage even when a gateway says verified", async () => {
+  const { matchesTarget } = await import("../src/lib/citation-target");
+  const expected = RECORDED.send_answered.envelope.citations[0];
+  const target = { conversationId: "thread", messageId: "assistant-2", citationId: expected.id, expected };
+  const read = {citation: expected, message_id: "assistant-2", reverified: true, reverified_note: "verified"};
+  assert.equal(matchesTarget(target, read), true);
+  assert.equal(matchesTarget(target, {...read, message_id: "assistant-1"}), false);
+  assert.equal(matchesTarget(target, {...read, law_as_of: { date: "2022-03-12", rebuilt: false }}), false);
+  for (const field of ["instrument", "id", "source", "provision", "sha256", "quote"]) {
+    assert.equal(matchesTarget(target, {...read, citation: {...expected, [field]: "wrong"}}), false);
+  }
 });

@@ -69,7 +69,7 @@ test("demo: the recorded Section 96 answer is served for a date after its last a
   assert.equal(r.data.metadata?.law_as_of?.date, "2022-03-12");
   assert.equal(r.data.envelope.text_blocks[1]?.text, "Law as it stood on 12 March 2022.");
   const cite = r.data.envelope.citations[0];
-  const read = await gateway.citationGet({ citationId: cite.id, conversationId: r.data.conversation_id });
+  const read = await gateway.citationGet({ citationId: cite.id, conversationId: r.data.conversation_id, messageId: r.data.message_id, expected: cite, lawDate: "2022-03-12" });
   assert.ok(read.ok && "reverified" in read.data);
   assert.deepEqual(read.data.law_as_of, { date: "2022-03-12", rebuilt: false });
   const today = await gateway.conversationSend({ text: AGM });
@@ -97,4 +97,44 @@ test("the gateway client sends as_of only when given a date", async () => {
 test("a past-date refusal is told in plain words: switched off, or not for this task", () => {
   assert.equal(asOfRefusalMessage("This conversation reads current law only. Ask without as_of."), AS_OF_OFF_MESSAGE);
   assert.equal(asOfRefusalMessage("Past dates apply only to research questions about the Companies Act. Ask without as_of for this task."), AS_OF_TASK_MESSAGE);
+});
+
+test("the same citation in three answers reopens under its own date even in reverse order", async () => {
+  const gateway = new MockGateway();
+  const targets = [];
+  let conversationId: string | undefined;
+  for (const asOf of ["2022-03-12", "2024-05-10", undefined]) {
+    const result = await gateway.conversationSend({ text: AGM, asOf, conversationId });
+    assert.ok(result.ok && "envelope" in result.data && result.data.envelope);
+    const cite = result.data.envelope.citations[0];
+    conversationId = result.data.conversation_id;
+    targets.push({ citationId: cite.id, conversationId, messageId: result.data.message_id, expected: cite, lawDate: asOf });
+  }
+  assert.equal(new Set(targets.map((t) => t.citationId)).size, 1);
+  assert.equal(new Set(targets.map((t) => t.messageId)).size, 3);
+  for (const target of [...targets].reverse()) {
+    const read = await gateway.citationGet(target);
+    assert.ok(read.ok && "reverified" in read.data && read.data.reverified);
+    assert.equal(read.data.message_id, target.messageId);
+    assert.equal(read.data.law_as_of?.date, target.lawDate);
+  }
+  for (const change of [{messageId: targets[1].messageId}, {conversationId: "other"}, {lawDate: undefined},
+    {expected: {...targets[0].expected, quote: "Different passage"}}]) {
+    const read = await gateway.citationGet({...targets[0], ...change});
+    assert.ok(read.ok && "code" in read.data && read.data.code === "NOT_FOUND");
+  }
+});
+
+test("the AGM example distinguishes the first deadline, later meetings and extensions", async () => {
+  const { default: example } = await import("../src/lib/gateway/fixtures/conversation.json", { with: { type: "json" } });
+  const { text_blocks, citations } = example.send_answered.envelope;
+  const text = text_blocks[0].text;
+  assert.match(text, /first annual general meeting within nine months/);
+  assert.match(text, /six months.*fifteen months/);
+  assert.match(text, /special reason.*three extra months.*unavailable for the first meeting/);
+  assert.match(citations[0].quote, /other than a One Person Company/);
+  assert.match(citations[1].quote, /other than the first annual general meeting/);
+  for (const [i, span] of [...text.matchAll(/\[(\d+):(\d+)\]/g)].entries()) {
+    assert.equal(citations[i].quote.length, Number(span[2]) - Number(span[1]));
+  }
 });
