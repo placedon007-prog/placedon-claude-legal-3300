@@ -77,7 +77,7 @@ export function TurnView({
   turn: Turn;
   onRetry: () => void;
   retryDisabled?: boolean;
-  onOpenSource: (group: CitationGroup, activeId: string | null, conversationId: string) => void;
+  onOpenSource: (group: CitationGroup, activeId: string | null) => void;
   onDraft?: () => void;
   onResearchWeb: (question: string) => void;
 }) {
@@ -148,7 +148,7 @@ export function TurnView({
           {s.runId ? <RunLink runId={s.runId} /> : null}
         </div>
       ) : (
-        <Answered envelope={s.envelope} conversationId={s.conversationId} draftId={s.draftId}
+        <Answered envelope={s.envelope} draftId={s.draftId}
           code={s.code} sources={s.sources} documentEvidence={s.documentEvidence} documentSummary={s.documentSummary} documentSummaryUnavailable={s.documentSummaryUnavailable} lawAsOf={s.lawAsOf} artifacts={s.artifacts} onRetry={turn.request ? onRetry : undefined} retryDisabled={retryDisabled} onOpenSource={onOpenSource} onDraft={onDraft} />
       )}
       <AnswerPath turn={turn} onOpenSource={onOpenSource} />
@@ -157,7 +157,7 @@ export function TurnView({
 }
 
 /** A compact, inspectable trace of the stages represented by this turn's actual records. */
-function AnswerPath({ turn, onOpenSource }: { turn: Turn; onOpenSource: (group: CitationGroup, activeId: string | null, conversationId: string) => void }) {
+function AnswerPath({ turn, onOpenSource }: { turn: Turn; onOpenSource: (group: CitationGroup, activeId: string | null) => void }) {
   const [execution, setExecution] = React.useState<ExecutionDetails | { readonly phase: "idle" | "loading" }>({ phase: "idle" });
   const executionRequest = React.useRef(false);
   const state = turn.state;
@@ -251,7 +251,7 @@ function AnswerPath({ turn, onOpenSource }: { turn: Turn; onOpenSource: (group: 
         <ul className="flex flex-wrap gap-2" aria-label="Open cited evidence">
           {citationGroups.map((group) => (
             <li key={group.n}>
-              <button type="button" onClick={() => onOpenSource(group, null, state.conversationId)}
+              <button type="button" onClick={() => onOpenSource(group, null)}
                 className="min-h-11 rounded-chip border border-line-control px-3 text-caption font-medium text-fg hover:bg-wash-2">
                 {group.section ? `Open Section ${group.section}` : `Open ${group.label}`}
               </button>
@@ -327,7 +327,6 @@ function TraceStage({ number, title, status, detail }: { number: string; title: 
 
 function Answered({
   envelope,
-  conversationId,
   draftId,
   code,
   sources,
@@ -342,7 +341,6 @@ function Answered({
   onDraft,
 }: {
   envelope: Envelope;
-  conversationId: string;
   draftId: string | null;
   code?: string | null;
   sources?: SourceReport;
@@ -353,7 +351,7 @@ function Answered({
   artifacts?: readonly ConversationArtifact[];
   onRetry?: () => void;
   retryDisabled: boolean;
-  onOpenSource: (group: CitationGroup, activeId: string | null, conversationId: string) => void;
+  onOpenSource: (group: CitationGroup, activeId: string | null) => void;
   onDraft?: () => void;
 }) {
   // A case-routed turn is never a statute answer and never an abstention: it gets its own
@@ -366,7 +364,7 @@ function Answered({
   const parsed = parseAnswer(first?.text ?? "");
   const demoMismatch = parsed.notice?.startsWith(DEMO_MISMATCH_NOTICE) ?? false;
   const { groups, refs, active } = linkCitations(parsed.sentences, envelope.citations);
-  const open = (g: CitationGroup, id: string | null) => onOpenSource(g, id, conversationId);
+  const open = onOpenSource;
   // An abstention that still carries CITED text: that text is set aside under its own label.
   // Uncited text (e.g. "See the findings.") stays in the main flow, as served.
   // NOTHING_TRACED: provisions were retrieved but no sentence traced to them. Show them as an
@@ -463,7 +461,20 @@ function Answered({
       {rest.map((b, i) => {
         // The gateway's dated block repeats the line above; show only what it adds.
         const text = lawAsOf ? lawAsOfDetail(b.text) ?? b.text : b.text;
-        return text ? <p key={i} className="max-w-[68ch] text-body text-fg-2">{text}</p> : null;
+        return text ? (
+          <div key={i} className="max-w-[68ch] text-body text-fg-2">
+            <p>{text}</p>
+            {b.citation_ids.map((id) => {
+              const group = groups.find((g) => g.citations.some((c) => c.id === id));
+              if (!group) return null;
+              const passage = group.citations.findIndex((c) => c.id === id) + 1;
+              return <button key={id} type="button" onClick={() => open(group, id)}
+                className="mr-3 inline-flex min-h-11 items-center text-caption font-medium text-fg underline underline-offset-4">
+                {group.label} · Passage {passage}
+              </button>;
+            })}
+          </div>
+        ) : null;
       })}
 
       {groups.length > 0 && !setAside ? <div className="border-t border-line pt-4"><Sources groups={groups} title={nothingTraced ? "Provisions found — no sentence could be traced to them" : undefined} onOpen={(g) => open(g, null)} /></div> : null}

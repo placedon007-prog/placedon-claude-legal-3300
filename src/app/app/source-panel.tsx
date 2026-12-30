@@ -25,6 +25,8 @@ import { citationAction, type CitationState } from "./actions";
 
 export interface OpenSource {
   readonly conversationId: string;
+  readonly messageId: string;
+  readonly lawDate?: string;
   readonly group: CitationGroup;
   /** The citation the clicked sentence maps to, or null when that is not certain. */
   readonly activeId: string | null;
@@ -53,7 +55,7 @@ export function SourcePanel({
         aria-label="Source"
         className="sticky top-0 flex h-dvh w-[440px] flex-none flex-col border-l border-line bg-ground motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-right-4 motion-safe:duration-200"
       >
-        <PanelBody key={`${source.conversationId}:${source.group.label}`} source={source} onClose={onClose} />
+        <PanelBody key={`${source.conversationId}:${source.messageId}:${source.group.label}`} source={source} onClose={onClose} />
       </aside>
     );
   }
@@ -62,7 +64,7 @@ export function SourcePanel({
       <SheetContent side="bottom" showCloseButton={false} className="max-h-[85dvh] gap-0 rounded-t-[14px] p-0">
         {source ? (
           <SheetMarker>
-            <PanelBody key={`${source.conversationId}:${source.group.label}`} source={source} onClose={onClose} />
+            <PanelBody key={`${source.conversationId}:${source.messageId}:${source.group.label}`} source={source} onClose={onClose} />
           </SheetMarker>
         ) : null}
       </SheetContent>
@@ -103,12 +105,13 @@ function PanelBody({ source, onClose }: { source: OpenSource; onClose: () => voi
 }
 
 /** Every citation in the group, re-read once when the panel opens. */
-function useReads(citations: readonly EnvelopeCitation[], conversationId: string) {
+function useReads({ conversationId, messageId, lawDate, group }: OpenSource) {
+  const citations = group.citations;
   const [reads, setReads] = React.useState<Record<string, CitationState>>({});
   React.useEffect(() => {
     let live = true;
     for (const c of citations) {
-      citationAction({ citationId: c.id, conversationId }).then((s) => {
+      citationAction({ citationId: c.id, conversationId, messageId, lawDate, expected: c }).then((s) => {
         if (live) setReads((r) => ({ ...r, [c.id]: s }));
       }).catch(() => {
         if (live) setReads((r) => ({ ...r, [c.id]: { phase: "failed", error: {
@@ -119,13 +122,13 @@ function useReads(citations: readonly EnvelopeCitation[], conversationId: string
     return () => {
       live = false;
     };
-  }, [citations, conversationId]);
+  }, [citations, conversationId, messageId, lawDate]);
   return reads;
 }
 
 function Passages({ source }: { source: OpenSource }) {
   const { group } = source;
-  const reads = useReads(group.citations, source.conversationId);
+  const reads = useReads(source);
 
   // One section view when EVERY passage re-verified against the same served section and
   // each offset slices back to its quote. Anything less falls back to one card per passage.
@@ -161,19 +164,14 @@ function Passages({ source }: { source: OpenSource }) {
     <>
       {dated}
       <SheetDescriptionOrText>
-        {group.citations.length === 1
-          ? "The passage cited, re-read from the held corpus when this panel opened."
-          : `${group.citations.length} passages cited from this provision, each re-read from the held corpus when this panel opened.`}
+        Each passage is checked against the source saved for this answer.
       </SheetDescriptionOrText>
       <ol className="mt-4 flex flex-col gap-4">
         {group.citations.map((c) => (
           <Passage key={c.id} citation={c} state={reads[c.id] ?? null} active={source.activeId === c.id} />
         ))}
       </ol>
-      <p className="mt-6 border-t border-line pt-3 text-caption text-fg-3">
-        Only the cited passages are shown: the service did not send the section&rsquo;s full
-        text with them.
-      </p>
+
     </>
   );
 }
@@ -272,7 +270,11 @@ function Passage({
     if (active) ref.current?.scrollIntoView({ block: "nearest" });
   }, [active]);
 
-  // The quote shown is the RE-READ one when it arrived; otherwise the stored one, labelled.
+  if (state?.phase === "refused") {
+    return <li role="status" className="text-body text-fg-2">
+      Source unavailable. {state.detail}
+    </li>;
+  }
   const read = state?.phase === "read" ? state.data : null;
   const quote = read?.citation.quote ?? citation.quote;
   const verified = read?.reverified === true;
@@ -306,11 +308,6 @@ function Passage({
               <span className="mt-0.5 block font-normal text-fg-2">{read!.reverified_note}</span>
             </p>
           )
-        ) : state.phase === "refused" ? (
-          <p className="text-fg-2">
-            Not re-verified — Placedon declined ({state.code}): {state.detail}. The stored quote
-            is shown.
-          </p>
         ) : (
           <p className="text-fg-2">
             Not re-verified — the re-read did not arrive. This is not a refusal; the stored

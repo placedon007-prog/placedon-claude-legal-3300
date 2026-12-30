@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { matchesTarget, type CitationTarget } from "@/lib/citation-target";
 import { z } from "zod";
 import { getGateway } from "@/lib/gateway";
 import { isRefusal, type SourceBody, type SourceIntegration, type SourceReport, type DocumentEvidence, type DocumentSummary, type ConversationArtifact, type CitationGetOk, type ConversationMessage, type Envelope, type ReviewResponse, type RunStep } from "@/lib/gateway/types";
@@ -39,7 +40,7 @@ import type { WebResearch } from "@/lib/gateway/types";
 /** One turn of the Ask thread, as the screen renders it. */
 export type TurnState =
   /** The gateway answered with an envelope (any status, including ABSTAINED). */
-  | { readonly phase: "answered"; readonly conversationId: string; readonly envelope: Envelope;
+  | { readonly phase: "answered"; readonly conversationId: string; readonly messageId: string; readonly envelope: Envelope;
       readonly draftId: string | null;
       readonly sources?: SourceReport;
       /** Excerpts from the user's attached documents, beside the envelope (never inside it). */
@@ -156,6 +157,7 @@ export async function sendAction(input: {
   }
   return {
     phase: "answered",
+    messageId: data.message_id,
     conversationId: data.conversation_id,
     envelope: data.envelope,
     draftId: data.draft_id ?? null,
@@ -357,16 +359,23 @@ export type CitationState =
   | { readonly phase: "failed"; readonly error: EngineError };
 
 /** The source panel's read: one citation, its quote re-read from the corpus just now. */
-export async function citationAction(input: {
-  citationId: string;
-  conversationId: string;
-}): Promise<CitationState> {
+export async function citationAction(input: CitationTarget): Promise<CitationState> {
   if (!(await hasSession())) return { phase: "refused", code: "SESSION_EXPIRED", detail: "Sign in to read this source." };
-  const ids = z.object({ citationId: idSchema, conversationId: idSchema }).safeParse(input);
+  const ids = z.object({
+    citationId: idSchema, conversationId: idSchema, messageId: idSchema,
+    lawDate: z.iso.date().optional(),
+    expected: z.object({
+      instrument: z.string().max(256), provision: z.string().max(256),
+      source: z.string().max(2048), sha256: z.string().max(128), quote: z.string().max(50000),
+    }),
+  }).safeParse(input);
   if (!ids.success) return { phase: "refused", code: "BAD_REQUEST", detail: "Not a citation id." };
   const result = await (await getGateway()).citationGet(ids.data);
   if (!result.ok) return { phase: "failed", error: result.error };
   if (isRefusal(result.data)) return { phase: "refused", code: result.data.code, detail: result.data.detail };
+  if (!matchesTarget(ids.data, result.data)) {
+    return { phase: "refused", code: "CITATION_MISMATCH", detail: "The returned source does not match this answer. Reopen the conversation and select the passage again." };
+  }
   return { phase: "read", data: result.data };
 }
 

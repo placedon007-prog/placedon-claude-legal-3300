@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight, Briefcase, FileText, Plus } from "lucide-react";
 import { PromptBox, type AttachOutcome, type ComposerHandle, type ComposerTool, type DocumentLookup, type WebMode } from "@/components/ui/prompt-box";
-import type { CitationGroup } from "@/lib/thread";
 import { chosenOrDefault, toggleSource } from "@/lib/sources";
 import { conversationPollDelay, conversationTurns, restoreQueued, stillQueued } from "@/lib/conversation";
 import { draftableAnswerKey } from "@/lib/draft-source";
@@ -166,10 +165,6 @@ export function AskWorkspace({ initialConversationId, initialTurns, initialMatte
     timer = setTimeout(poll, 1500);
     return () => { live = false; clearTimeout(timer); };
   }, [conversationId, queuedSignature]);
-
-  const openSource = React.useCallback((group: CitationGroup, activeId: string | null, cid: string) => {
-    setSource({ conversationId: cid, group, activeId });
-  }, []);
 
   async function send(text: string, selectedTool: Exclude<ComposerTool, "web">, fileIds: readonly string[], retry?: Turn, restart = false,
     documents: readonly ThreadDocument[] = []) {
@@ -334,7 +329,12 @@ export function AskWorkspace({ initialConversationId, initialTurns, initialMatte
           {turns.map((turn) => <TurnView key={turn.key} turn={turn}
             retryDisabled={pending || Boolean(uncertain && uncertain.key !== turn.key)}
             onRetry={() => { void send(turn.question, turn.request?.tool ?? "research", turn.request?.fileIds ?? [], turn, turn.state?.phase === "answered" && turn.state.envelope.status === "FAILED"); }}
-            onOpenSource={openSource} onDraft={turn.key === latestCitedAnswer ? () => { setTool("draft"); composerApi.current?.setText("Draft a research memo from the cited answer above."); composerRef.current?.querySelector("textarea")?.focus(); } : undefined}
+            onOpenSource={(group, activeId) => {
+              const answer = turn.state;
+              if (answer?.phase !== "answered") return;
+              setSource({ conversationId: answer.conversationId, messageId: answer.messageId,
+                lawDate: answer.lawAsOf?.date, group, activeId });
+            }} onDraft={turn.key === latestCitedAnswer ? () => { setTool("draft"); composerApi.current?.setText("Draft a research memo from the cited answer above."); composerRef.current?.querySelector("textarea")?.focus(); } : undefined}
             onResearchWeb={(question) => { setTool("web"); composerApi.current?.setText(question.slice(0, 800)); composerRef.current?.querySelector("textarea")?.focus(); }} />)}
           <div ref={endRef} />
         </div></div>
